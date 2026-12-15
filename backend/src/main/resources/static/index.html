@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consultório odontológico</title>
+<meta name="claude:search" content="Sistema de consultório para um dentista: cadastro de pacientes com diagnóstico e gravidade, odontograma 2D clicável e boca 3D com mandíbula para casos complexos. Marca cárie, obturação, canal, coroa, implante, extração, sensibilidade e aparelho ortodôntico, e agenda retornos com comentário. Tem uma tela de agendamento online em que o paciente informa nome, idade, telefone, queixa, se quer aparelho e marca os sintomas numa lista e toca nos dentes que doem, com uma pré-análise pelos sintomas marcados que sugere obturação, canal ou outro tratamento, e uma aba de pedidos para o dentista confirmar ou sugerir outro horário e avisar pelo WhatsApp. A área do dentista é protegida por PIN e horários ocupados não aparecem para o paciente. Parece um prontuário odontológico com a boca desenhada sobre a gengiva rosa e uma lista de pacientes em cartões.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1a21);--ink:light-dark(#0d2430,#e7f1f5);--mute:light-dark(#4f6672,#9db3bd);
+--pri:light-dark(#0b5c7a,#4bb0d4);--pri2:light-dark(#0b5c7a,#0e3a4c);--acc:#ff5a4e;--amb:#f2b53c;
+--line:light-dark(#d5e0e5,#28414c);--gum:light-dark(#f4b9c1,#7d3b49);--gumbg:light-dark(#fdeef0,#1b1418);
+--tooth:light-dark(#ffffff,#f3f6f2);--tline:light-dark(#8aa1ad,#7d929c);--card:light-dark(#f6f9fa,#11242d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+[hidden]{display:none!important}
+h1,h2,h3{line-height:1.08;margin:0}
+header{background:var(--pri2);color:#fff;padding-bottom:0!important}
+.pm header{padding-bottom:clamp(18px,3vw,40px)!important}
+header .top{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:clamp(26px,4vw,40px);font-weight:800}
+header p{margin:4px 0 0;opacity:.85}
+.brand{display:flex;gap:14px;align-items:center}
+nav{display:flex;gap:4px;margin-top:20px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:12px 12px 0 0;opacity:.8;white-space:nowrap;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+button,input,textarea,select{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--pri)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+header .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.danger{color:var(--acc);border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{width:100%;font-size:16px;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+main.in{display:grid;grid-template-columns:250px minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media(max-width:1060px){main.in{grid-template-columns:230px minmax(0,1fr)}#panel{grid-column:1/-1}}
+@media(max-width:720px){main.in{grid-template-columns:minmax(0,1fr)}#pl{max-height:230px}}
+#side h2,#panel h2,.sec h2,#lv h2{font-size:20px;font-weight:800}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#pl{list-style:none;margin:12px 0 0;padding:0;overflow:auto;max-height:62vh}
+#pl button{width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+#pl button[aria-current=true]{background:var(--pri);color:#fff}
+#pl button:hover:not([aria-current=true]){background:var(--card)}
+#pl small{display:block;opacity:.8;font-size:13px;line-height:1.3;margin-top:2px}
+.pill{font-size:13px;font-weight:800;background:var(--acc);color:#fff;border-radius:99px;padding:1px 8px;align-self:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--line)}
+.dot.atencao{background:var(--amb)}.dot.complexo{background:var(--acc)}
+.badge{display:inline-block;font-size:13px;font-weight:800;border-radius:99px;padding:2px 10px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.badge.atencao{background:var(--amb);border-color:var(--amb);color:#3a2700}
+.badge.complexo{background:var(--acc);border-color:var(--acc);color:#fff}
+#mid{text-align:center}
+#mid h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+#mid .sub{color:var(--mute);margin:6px 0 0}
+#mid .dg{margin:8px auto 0;max-width:560px;font-weight:700}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin-top:14px}
+.seg button{min-height:38px;border:0;border-radius:9px;background:none;padding:0 14px;font-weight:800;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pri);color:#fff}
+#mouth{width:100%;max-width:560px;max-height:74vh;display:block;margin:6px auto 0}
+.gum{fill:none;stroke:var(--gum);stroke-width:58;stroke-linecap:round}
+.tt{fill:var(--tooth);stroke:var(--tline);stroke-width:1.3}
+.tt.coroa{fill:#e9b949;stroke:#a87b17}.tt.implante{fill:#c3ced6;stroke:#6e8492}
+.gv{stroke:var(--tline);stroke-width:1;fill:none;opacity:.55}
+.cr{fill:#6b3d14}.ob{fill:#5d7a8c}.cn{fill:#b4233a}.cn2{fill:#fff}.im{fill:none;stroke:#6e8492;stroke-width:1.4}
+.ex{fill:none;stroke:var(--tline);stroke-dasharray:3 3}.exx{stroke:var(--acc);stroke-width:1.8}
+.sn{fill:none;stroke:var(--acc);stroke-width:2.2;stroke-dasharray:4 3}
+.sl{fill:none;stroke:var(--pri);stroke-width:3}
+.wire{fill:none;stroke:#7f93a0;stroke-width:1.6;pointer-events:none}
+.bk{fill:#5f7381;stroke:#dfe7ec;stroke-width:.8;pointer-events:none}
+.th{cursor:pointer}.th:focus{outline:none}.th:focus-visible .tt,.th:focus-visible .ex{stroke:var(--acc);stroke-width:3}
+.th:hover .tt{stroke:var(--pri);stroke-width:2}
+.lb{font:700 12px Manrope,sans-serif;fill:var(--mute);text-anchor:middle;dominant-baseline:middle}
+.lb.ap{fill:var(--acc);font-weight:800}
+.cap{font:700 13px Manrope,sans-serif;fill:var(--mute)}
+#v3{position:relative;height:min(66vh,560px);margin-top:12px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse 38% 7% at 50% 76%,rgba(6,30,42,.18),transparent 70%),radial-gradient(circle at 50% 36%,var(--bg) 0,var(--card) 72%)}
+#cv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800;padding:4px 10px;border-radius:8px;display:none;white-space:nowrap}
+.ctl{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.ctl .btn{background:var(--bg)}
+.ctl label{margin:0;display:flex;gap:8px;align-items:center;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:0 12px;min-height:38px;font-size:14px}
+.ctl input[type=range]{width:110px;min-height:0;padding:0;border:0;accent-color:var(--pri)}
+.hint3{position:absolute;top:10px;left:0;right:0;font-size:13px;color:var(--mute);font-weight:700}
+#panel{background:var(--card);border-radius:16px;padding:20px}
+#panel .meta{color:var(--mute);margin:4px 0 0}
+.sts{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:10px}
+.sts button{display:flex;gap:8px;align-items:center;min-height:44px;padding:4px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;font-size:14px}
+.sts button[aria-pressed=true]{border-color:var(--pri);box-shadow:inset 0 0 0 2px var(--pri)}
+.sts svg{flex:none}
+.chk{display:flex;gap:10px;align-items:center;margin-top:6px;font-weight:700;min-height:44px;cursor:pointer;font-size:16px}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:14px;font-weight:700;white-space:nowrap}
+.hint{color:var(--mute);font-size:15px}
+.mini{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.mini li{padding:6px 0;border-top:1px solid var(--line)}
+.diag{background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:700}
+.diag small{display:block;color:var(--mute);font-weight:700;font-size:13px}
+.empty{max-width:520px;margin:20px auto;text-align:center}
+.empty p{color:var(--mute)}
+.sec{background:var(--gumbg)}
+.sec .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+@media(max-width:900px){.sec .in{grid-template-columns:minmax(0,1fr)}}
+.ag{list-style:none;padding:0;margin:12px 0 0}
+.ag li{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+@media(max-width:480px){.ag li{grid-template-columns:64px minmax(0,1fr)}.ag li .row{grid-column:1/-1}}
+.ag .dt{font-weight:800;font-size:20px;line-height:1.05;text-align:center}
+.ag .dt small{display:block;font-size:13px;color:var(--mute);font-weight:700}
+.ag .late .dt{color:var(--acc)}
+.grp{font-weight:800;margin:14px 0 4px;font-size:15px}
+.grp.late{color:var(--acc)}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px;background:var(--bg);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute)}
+#lv .bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#lv .bar input{max-width:320px}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.flt button{min-height:40px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-weight:800;cursor:pointer;font-size:14px}
+.flt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;margin-top:18px}
+.pc{background:var(--card);border-radius:16px;padding:16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
+.pc svg{width:110px;height:auto;display:block}
+.pc h3{font-size:18px;font-weight:800}
+.pc .dg{margin:8px 0 0;font-weight:700;font-size:15px;line-height:1.35}
+.pc .meta{color:var(--mute);font-size:14px;margin-top:6px}
+.pc .btn{margin-top:10px}
+.stat{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px}
+.stat div{font-weight:700;color:var(--mute);font-size:14px}
+.stat b{display:block;font-size:34px;line-height:1;color:var(--ink)}
+.stat .r b{color:var(--acc)}
+dialog{border:0;border-radius:16px;padding:22px;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(5,20,28,.55)}
+dialog h3{font-size:22px;font-weight:800}
+dialog .row{margin-top:18px;justify-content:flex-end}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;display:none;gap:12px;align-items:center;max-width:calc(100vw - 32px);z-index:5;font-weight:700}
+#toast.on{display:flex}
+#toast button{background:none;border:0;color:var(--acc);font-weight:800;min-height:40px;padding:0 10px;cursor:pointer}
+.scroll{overflow-x:auto}
+.dr{fill:var(--acc);stroke:#b3261e;stroke-width:1.2}
+.bkg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:start;margin-top:8px}
+@media(max-width:860px){.bkg{grid-template-columns:minmax(0,1fr)}.bkm{order:-1}}
+.bkm{background:var(--gumbg);border-radius:18px;padding:20px;text-align:center}
+.bkm svg{width:100%;max-width:460px;display:block;margin:8px auto 0}
+.bkm .chips{justify-content:center}
+.prev{background:var(--amb);color:#3a2700;border-radius:10px;padding:10px 14px;font-weight:700;margin:0 0 16px}
+.prev a{color:inherit}
+.stc{background:var(--card);border-radius:16px;padding:18px;margin-top:18px;border:2px solid var(--line)}
+.stc.ok{border-color:var(--pri)}.stc.warn{border-color:var(--amb)}
+.stc small{display:block;color:var(--mute);font-weight:800;font-size:14px}
+.stc b{display:block;font-size:26px;line-height:1.15;margin-top:4px}
+.badge.ok{background:var(--pri);border-color:var(--pri);color:#fff}
+.sx{border:0;padding:0;margin:14px 0 0}.sx legend{font-weight:700;font-size:14px;padding:0;margin-bottom:8px}
+#bsx{display:flex;flex-wrap:wrap;gap:8px}
+#bsx label{display:flex;align-items:center;gap:8px;margin:0;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;font-weight:700;font-size:15px;cursor:pointer;background:var(--bg)}
+#bsx input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--acc)}
+#bsx label:has(input:checked){border-color:var(--acc);background:var(--gumbg)}
+.lk{max-width:440px;margin:0 auto}.lk a{color:var(--pri);font-weight:700}
+.wa{display:inline-flex;align-items:center;text-decoration:none;color:#0f7a3d;border-color:#0f7a3d}
+:root[data-theme=dark] .wa{color:#5fd38f;border-color:#5fd38f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .wa{color:#5fd38f;border-color:#5fd38f}}
+.cf{color:var(--acc);font-weight:800}
+.an{background:var(--card);border-left:0;border-radius:12px;padding:12px 14px;margin-top:12px;border:2px solid var(--line)}
+.an.n2{border-color:var(--amb)}.an.n3{border-color:var(--acc)}
+.an small{display:block;font-weight:800;font-size:14px;color:var(--mute)}.an.n3 small{color:var(--acc)}
+.an ul{margin:6px 0 0;padding-left:20px;font-weight:700;font-size:15px}.an p{margin:6px 0 0;font-size:15px}
+.sug{background:var(--bg);border-radius:12px;padding:4px 12px 12px;margin-top:10px}
+nav a .pill{margin-left:6px;vertical-align:1px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <div class="top">
+      <div class="brand">
+        <svg width="44" height="48" viewBox="0 0 44 48" aria-hidden="true"><path d="M22 7C15 1 3 3 3 15c0 8 4 12 5 20 1 7 3 11 6 11s4-6 5-11c1-4 2-6 3-6s2 2 3 6c1 5 2 11 5 11s5-4 6-11c1-8 5-12 5-20C41 3 29 1 22 7z" fill="#fff"/></svg>
+        <div><h1 id="dname">Consultório</h1><p id="dmeta">Carregando…</p></div>
+      </div>
+      <div class="row"><button class="btn" id="block" type="button">Bloquear</button><button class="btn" id="bcfg" type="button">Perfil do dentista</button></div>
+    </div>
+    <nav aria-label="Telas"><a href="#atendimento" id="na">Atendimento</a><a href="#pacientes" id="nl">Lista de pacientes</a><a href="#pedidos" id="nr">Agendamentos <span class="pill" id="nrc" hidden></span></a></nav>
+  </div>
+</header>
+
+<section class="band" id="lock" hidden>
+  <form class="in lk" id="fl">
+    <h2 id="lkt" style="font-size:clamp(28px,3.4vw,40px);font-weight:800">Área do dentista</h2>
+    <p class="hint" id="lkm" style="margin:8px 0 0"></p>
+    <div id="lka" hidden><div id="lka0"><label for="ln">Seu nome</label><input id="ln" autocomplete="name" placeholder="Dra. Ana Souza"></div>
+      <label for="le">E-mail</label><input id="le" type="email" autocomplete="username">
+      <label for="ls">Senha</label><input id="ls" type="password" autocomplete="current-password"></div>
+    <div id="lk1"><label for="lp">PIN</label><input id="lp" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
+    <div id="lk2"><label for="lp2">Repita o PIN</label><input id="lp2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+    <div class="row" style="margin-top:16px"><button class="btn pri" type="submit" id="lkb">Entrar</button><button class="btn" type="button" id="lkr">Esqueci meu PIN</button></div>
+    <p style="margin-top:22px"><a href="#agendar">Sou paciente: quero agendar uma consulta</a></p>
+  </form>
+</section>
+
+<div class="band" id="va">
+<main class="in">
+  <aside id="side">
+    <div class="row" style="justify-content:space-between"><h2>Pacientes</h2><button class="btn pri" data-act="new" type="button">+ Novo</button></div>
+    <label for="q" style="position:absolute;left:-9999px">Buscar paciente</label>
+    <input id="q" type="search" placeholder="Buscar nome ou diagnóstico" style="margin-top:12px">
+    <ul id="pl"></ul>
+  </aside>
+  <section id="mid"><p class="hint">Carregando pacientes…</p></section>
+  <aside id="panel"><p class="hint">Selecione um paciente.</p></aside>
+</main>
+</div>
+
+<section class="band" id="lv" hidden>
+  <div class="in">
+    <div class="bar"><h2 style="font-size:clamp(28px,3.4vw,40px)">Pacientes e diagnósticos</h2>
+      <div class="row" style="flex:1;justify-content:flex-end"><label for="q2" style="position:absolute;left:-9999px">Buscar na lista</label><input id="q2" type="search" placeholder="Buscar nome ou diagnóstico"><button class="btn pri" data-act="new" type="button">+ Novo paciente</button></div></div>
+    <div class="stat" id="stat"></div>
+    <div class="flt" id="flt" role="group" aria-label="Filtrar"></div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="band" id="rv" hidden>
+  <div class="in">
+    <div class="bar" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center"><h2 style="font-size:clamp(28px,3.4vw,40px)">Pedidos de agendamento</h2><a class="btn" href="#agendar" style="display:inline-flex;align-items:center;text-decoration:none">Abrir tela do paciente</a></div>
+    <p class="hint" style="max-width:70ch">Os pacientes usam uma tela separada, só de agendamento, sem acesso às fichas. Para enviar o link a eles, abra a tela do paciente e use Compartilhar › Copiar link (o link termina em #agendar). Ao confirmar um pedido, a ficha é criada ou atualizada na lista de pacientes e a consulta entra na agenda, com os dentes que doem marcados.</p>
+    <div class="cards" id="rq"></div>
+  </div>
+</section>
+
+<section class="band" id="bk" hidden>
+  <div class="in">
+    <div class="bkg">
+      <div>
+        <h2 style="font-size:clamp(30px,4vw,46px);font-weight:800">Agende sua consulta</h2>
+        <p class="hint" id="bkc" style="margin:6px 0 0"></p>
+        <div id="bks"></div>
+        <form id="fb"><h3 id="bkf" style="font-size:20px;font-weight:800;margin-top:20px">Novo agendamento</h3>
+          <label for="bn">Nome completo</label><input id="bn" required autocomplete="name">
+          <div class="two"><div><label for="bi">Idade</label><input id="bi" type="number" min="0" max="120" inputmode="numeric" required></div>
+          <div><label for="bt">Telefone / WhatsApp</label><input id="bt" type="tel" inputmode="tel" required autocomplete="tel"></div></div>
+          <fieldset class="sx"><legend>O que você está sentindo? <span class="hint" style="font-weight:500">Marque tudo o que acontece.</span></legend><div id="bsx"></div></fieldset>
+          <div id="bow" hidden><label for="bo">Descreva o que sente</label><textarea id="bo" placeholder="Escreva com suas palavras"></textarea></div>
+          <label class="chk" style="font-weight:700"><input type="checkbox" id="ba"> Quero colocar aparelho</label>
+          <div id="ban"></div>
+          <div class="two"><div><label for="bd">Data</label><input id="bd" type="date" required></div>
+          <div><label for="bh">Horário</label><select id="bh"></select></div></div>
+          <p class="hint" style="font-size:14px;margin:8px 0 0">Atendimento de segunda a sábado. Horários já ocupados não aparecem. A clínica confirma o horário.</p>
+          <div class="row" style="margin-top:14px"><button class="btn pri" type="submit">Enviar pedido</button><button class="btn" type="button" id="bkx">Voltar</button></div>
+        </form>
+      </div>
+      <div class="bkm"><h3 style="font-size:20px;font-weight:800">Onde está doendo?</h3><p class="hint" style="margin:4px 0 0">Toque nos dentes que doem. Pode marcar mais de um.</p><div id="bkm"></div><div id="bkt" class="chips"></div></div>
+    </div>
+  </div>
+</section>
+
+<p class="band" id="bkp" style="text-align:center;padding-block:8px 28px;margin:0"><a href="#pedidos" style="color:var(--mute);font-size:14px">Área do dentista</a></p>
+
+<section class="band sec" id="vb">
+  <div class="in">
+    <div><h2>Próximos retornos</h2><div id="ag"></div></div>
+    <div id="hwrap"><h2 id="hh">Histórico do paciente</h2><div id="hist"></div></div>
+  </div>
+</section>
+
+<dialog id="dp"><form id="fp" method="dialog">
+  <h3 id="dpt">Novo paciente</h3>
+  <label for="pn">Nome completo</label><input id="pn" required autocomplete="off">
+  <div class="two"><div><label for="pt">Telefone</label><input id="pt" inputmode="tel" autocomplete="off"></div>
+  <div><label for="pb">Nascimento</label><input id="pb" type="date"></div></div>
+  <label for="pd">Diagnóstico</label><textarea id="pd" placeholder="Ex.: cárie no 36 e sensibilidade no 24"></textarea>
+  <div class="two"><div><label for="pg">Gravidade</label><select id="pg"><option value="rotina">Rotina</option><option value="atencao">Atenção</option><option value="complexo">Caso complexo</option></select></div>
+  <div><label for="pa">Aparelho</label><select id="pa"><option value="">Nenhum</option><option value="fixo">Fixo metálico</option><option value="estetico">Fixo estético</option><option value="movel">Móvel</option><option value="alinhador">Alinhador</option></select></div></div>
+  <label for="po">Observações (alergias, medicamentos…)</label><textarea id="po"></textarea>
+  <div class="row"><button class="btn" type="button" id="pcancel">Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dc"><form id="fc" method="dialog">
+  <h3>Perfil do dentista</h3>
+  <p class="hint" style="margin:6px 0 0">Este sistema é de um único dentista. Os pacientes ficam visíveis só para quem está logado nesta conta.</p>
+  <label for="cn">Nome</label><input id="cn" required placeholder="Dra. Ana Souza" autocomplete="off">
+  <label for="cc">CRO</label><input id="cc" placeholder="CRO-PE 12345" autocomplete="off">
+  <label for="ck">Clínica / endereço</label><input id="ck" placeholder="Consultório Sorriso, Caruaru" autocomplete="off">
+  <div class="row"><button class="btn pri" type="submit">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dx"><form method="dialog">
+  <h3 id="dxt">Excluir?</h3><p id="dxm" class="hint"></p>
+  <div class="row"><button class="btn" value="no">Cancelar</button><button class="btn danger" value="yes">Excluir</button></div>
+</form></dialog>
+
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Desfazer</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+const stamp=()=>{const d=new Date();return today()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmt=s=>s?String(s).slice(0,10).split('-').reverse().join('/'):'';
+const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const copy=o=>JSON.parse(JSON.stringify(o));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const ST={saudavel:'Saudável',carie:'Cárie',obturado:'Obturado',canal:'Canal',coroa:'Coroa',implante:'Implante',extraido:'Extraído'};
+const GR={rotina:'Rotina',atencao:'Atenção',complexo:'Caso complexo'};
+const AP={fixo:'Aparelho fixo metálico',estetico:'Aparelho fixo estético',movel:'Aparelho móvel',alinhador:'Alinhador'};
+const KN={1:'incisivo central',2:'incisivo lateral',3:'canino',4:'1º pré-molar',5:'2º pré-molar',6:'1º molar',7:'2º molar',8:'3º molar (siso)'};
+const QN={1:'superior direito',2:'superior esquerdo',3:'inferior esquerdo',4:'inferior direito'};
+const toothName=n=>KN[n%10]+' '+QN[Math.floor(n/10)];
+const DIM={1:[22,13],2:[18,12],3:[19,16],4:[20,18],5:[20,18],6:[28,26],7:[26,25],8:[24,23]};
+const UP=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28], LO=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+const GEO=[];
+UP.forEach((n,i)=>GEO.push({n,i,up:1,a:(192+(i+.5)/16*156)*Math.PI/180,cy:250,off:270}));
+LO.forEach((n,i)=>GEO.push({n,i,up:0,a:(168-(i+.5)/16*156)*Math.PI/180,cy:270,off:90}));
+GEO.forEach(g=>{g.x=200+150*Math.cos(g.a);g.y=g.cy+190*Math.sin(g.a);g.r=g.a*180/Math.PI-g.off;g.lx=200+184*Math.cos(g.a);g.ly=g.cy+224*Math.sin(g.a);g.bx=200+163*Math.cos(g.a);g.by=g.cy+203*Math.sin(g.a)});
+
+let P={},cfg=null,sel=null,tooth=null,mode='',db=null,me=null,last=null,ready=false,view='atendimento',flt='todos';
+const vm={};
+
+/* ---------- armazenamento ---------- */
+const LS='odonto-mvp-v1';
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch{return{}}};
+const lsPut=()=>{try{localStorage.setItem(LS,JSON.stringify({p:P,cfg}))}catch{}};
+const queue={};
+function write(p){
+  if(mode==='db'){queue[p.id]=(queue[p.id]||Promise.resolve()).then(()=>db.doc('data/users/'+me+'/'+p.id).set(copy(p))).catch(e=>toast('Não foi possível salvar: '+(e&&e.message||e)))}
+  if(mode==='api'){queue[p.id]=(queue[p.id]||Promise.resolve()).then(()=>API.req('PUT','/pacientes/'+encodeURIComponent(p.id),p)).catch(e=>{toast(e.message);if(e.status===409)apiCarregar().catch(()=>{})})}
+}
+function savePat(p){P[p.id]=p;renderAll(true);if(mode==='db'||mode==='api')write(p);else lsPut()}
+function delPat(id){
+  delete P[id];if(sel===id){sel=null;tooth=null}renderAll(true);
+  if(mode==='db'){(queue[id]||Promise.resolve()).then(()=>db.doc('data/users/'+me+'/'+id).delete()).catch(e=>toast('Erro ao excluir: '+(e&&e.message||e)))}
+  else if(mode==='api'){(queue[id]||Promise.resolve()).then(()=>API.req('DELETE','/pacientes/'+encodeURIComponent(id))).catch(e=>{toast(e.message);apiCarregar().catch(()=>{})})}
+  else lsPut();
+}
+function saveCfg(c){
+  cfg=c;renderHead();
+  if(mode==='db')db.doc('clinica/perfil').set(copy(c)).catch(e=>toast('Erro ao salvar perfil: '+(e&&e.message||e)));
+  else if(mode==='api')API.req('PUT','/clinica',c).catch(e=>toast(e.message));
+  else lsPut();
+}
+
+/* ---------- servidor Spring Boot (quando a página é aberta pelo back-end) ---------- */
+const API={tok:'',
+  async req(m,path,body,pub){
+    const h={'Content-Type':'application/json'};if(!pub&&API.tok)h.Authorization='Bearer '+API.tok;
+    let r;try{r=await fetch('/api'+path,{method:m,headers:h,body:body===undefined?undefined:JSON.stringify(body)})}catch(e){throw Object.assign(new Error('Sem conexão com o servidor'),{status:0})}
+    const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}
+    if(r.status===401&&!pub){apiSair();throw Object.assign(new Error('Sua sessão expirou. Entre de novo.'),{status:401})}
+    if(!r.ok)throw Object.assign(new Error((j&&j.erro)||('Erro '+r.status)),{status:r.status});
+    return j;
+  }};
+try{API.tok=sessionStorage.getItem('odonto-tok')||''}catch{}
+function apiSair(){API.tok='';try{sessionStorage.removeItem('odonto-tok')}catch{}if(mode==='api'){P={};delete R.srv;sel=null;tooth=null;setUnlocked(false)}}
+let apiSig='';
+async function apiCarregar(){
+  const[ps,rs,c]=await Promise.all([API.req('GET','/pacientes'),API.req('GET','/pedidos'),API.req('GET','/clinica')]);
+  const sig=JSON.stringify([ps,rs,c]);if(sig===apiSig&&ready)return;apiSig=sig;
+  const n={};(ps||[]).forEach(p=>{if(p&&p.id)n[p.id]=p});P=n;R.srv={lista:rs||[]};if(c&&c.nome)cfg=c;
+  if(sel&&!P[sel]){sel=null;tooth=null}ready=true;renderAll(false);
+}
+const MEUS='odonto-meus-pedidos';
+const meusCod=()=>{try{return JSON.parse(localStorage.getItem(MEUS))||[]}catch{return[]}};
+const setMeus=a=>{try{localStorage.setItem(MEUS,JSON.stringify([...new Set(a)]))}catch{}};
+async function apiPaciente(){
+  const cods=meusCod();
+  const[ag,meus]=await Promise.all([API.req('GET','/public/agenda',undefined,true),cods.length?API.req('POST','/public/pedidos/consulta',cods,true):Promise.resolve([])]);
+  BUSYPUB=(ag&&ag.ocupados)||[];R.mine={lista:meus||[]};setMeus((meus||[]).map(x=>x.codigo));
+  if(myList().length&&bkEdit==='new'&&!$('#bn').value&&!$('#bt').value&&!selSint().length){bkEdit=null;dor=new Set()}
+  if(!myList().length&&!bkEdit)startEdit();
+  renderBook();if(view==='agendar'&&!$('#fb').hidden)fixSlots('#bd','#bh',editKey());
+}
+function apiPut(docId,item){
+  const body=strip(item);
+  const pr=docId==='mine'
+    ?(item.codigo?API.req('PUT','/public/pedidos/'+encodeURIComponent(item.codigo),body,true):API.req('POST','/public/pedidos',body,true)).then(r=>{
+        const L=myList().filter(x=>x.id!==item.id&&x.id!==r.id);L.push(r);R.mine={lista:L};setMeus([...meusCod(),r.codigo]);renderAll(true);return r})
+    :API.req('PUT','/pedidos/'+encodeURIComponent(item.id),{st:item.st,d:item.d,h:item.h,resp:item.resp||''}).then(r=>{
+        R.srv={lista:((R.srv||{}).lista||[]).map(x=>x.id===r.id?r:x)};renderAll(true);return r});
+  return pr.catch(e=>{toast(e.message);if(e.status===409||e.status===400)(docId==='mine'?apiPaciente():apiCarregar()).catch(()=>{});return null});
+}
+function apiDrop(docId,id){
+  const it=((R[docId]||{}).lista||[]).find(x=>x.id===id);if(!it)return;
+  const pr=docId==='mine'?API.req('DELETE','/public/pedidos/'+encodeURIComponent(it.codigo),undefined,true):API.req('DELETE','/pedidos/'+encodeURIComponent(id));
+  return pr.then(()=>{R[docId]={lista:((R[docId]||{}).lista||[]).filter(x=>x.id!==id)};if(docId==='mine'){setMeus(meusCod().filter(c=>c!==it.codigo));if(!myList().length&&!bkEdit)startEdit()}renderAll(true)}).catch(e=>toast(e.message));
+}
+
+/* ---------- odontograma 2D ---------- */
+function body(w,h,s,k){
+  const r=Math.min(w,h)*.42,m=Math.min(w,h);
+  const rect=(ww,hh,rr,c)=>`<rect x="${-ww/2}" y="${-hh/2}" width="${ww}" height="${hh}" rx="${rr}" class="${c}"/>`;
+  if(s==='extraido')return rect(w,h,r,'ex')+`<path d="M${-w/3} ${-h/3}L${w/3} ${h/3}M${w/3} ${-h/3}L${-w/3} ${h/3}" class="exx"/>`;
+  let b=rect(w,h,r,'tt '+s);
+  if(s!=='coroa'&&s!=='implante'){if(k>=6)b+=`<path d="M${-w*.3} 0H${w*.3}M0 ${-h*.3}V${h*.3}" class="gv"/>`;else if(k>=4)b+=`<path d="M${-w*.28} 0H${w*.28}" class="gv"/>`}
+  if(s==='carie')b+=`<circle r="${m*.2}" cx="${w*.14}" cy="${-h*.1}" class="cr"/>`;
+  if(s==='obturado')b+=rect(w*.58,h*.5,3,'ob');
+  if(s==='canal')b+=`<circle r="${m*.24}" class="cn"/><circle r="${m*.08}" class="cn2"/>`;
+  if(s==='implante')b+=`<circle r="${m*.26}" class="im"/><path d="M${-m*.18} 0H${m*.18}" class="im"/>`;
+  return b;
+}
+const tf=g=>`translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${g.r.toFixed(1)})`;
+function toothSvg(g,t,isSel,mini){
+  const k=g.n%10,[w,h]=DIM[k],r=Math.min(w,h)*.42;
+  let b=body(w,h,(t&&t.s)||'saudavel',k);
+  if(t&&t.dor)b+=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${r}" class="dr"/>`;
+  if(t&&t.sens)b+=`<rect x="${-w/2-4}" y="${-h/2-4}" width="${w+8}" height="${h+8}" rx="${r+4}" class="sn"/>`;
+  if(isSel)b+=`<rect x="${-w/2-7}" y="${-h/2-7}" width="${w+14}" height="${h+14}" rx="${r+7}" class="sl"/>`;
+  if(mini)return `<g transform="${tf(g)}">${b}</g>`;
+  return `<g class="th" data-n="${g.n}" tabindex="0" role="button" aria-label="Dente ${g.n}, ${esc(toothName(g.n))}${t&&t.s&&t.s!=='saudavel'?', '+ST[t.s]:''}${t&&t.sens?', sensível':''}${t&&t.br?', com aparelho':''}" transform="${tf(g)}">${b}</g>`;
+}
+function arc(cy,a1,a2,sweep){const p=a=>[(200+150*Math.cos(a*Math.PI/180)).toFixed(1),(cy+190*Math.sin(a*Math.PI/180)).toFixed(1)];const[s,e]=[p(a1),p(a2)];return `<path class="gum" d="M${s[0]} ${s[1]}A150 190 0 0 ${sweep} ${e[0]} ${e[1]}"/>`}
+const hasBr=t=>t&&t.br&&t.s!=='extraido';
+function braces(te){
+  let o='';
+  [1,0].forEach(up=>{const gs=GEO.filter(g=>g.up===up&&hasBr(te[g.n]));if(gs.length>1)o+=`<polyline class="wire" points="${gs.map(g=>g.bx.toFixed(1)+','+g.by.toFixed(1)).join(' ')}"/>`});
+  GEO.forEach(g=>{if(hasBr(te[g.n]))o+=`<rect class="bk" x="-4" y="-4" width="8" height="8" rx="1.5" transform="translate(${g.bx.toFixed(1)} ${g.by.toFixed(1)}) rotate(${g.r.toFixed(1)})"/>`});
+  return o;
+}
+function mouthSvg(p,mini,nosel){
+  const te=(p&&p.te)||{},ap=new Set(((p&&p.ap)||[]).filter(a=>!a.done&&a.n).map(a=>+a.n));
+  if(mini)return `<svg viewBox="20 30 360 460" aria-hidden="true">${arc(250,186,354,1)}${arc(270,174,6,0)}${GEO.map(g=>toothSvg(g,te[g.n],false,true)).join('')}${braces(te)}</svg>`;
+  return `<svg id="mouth" viewBox="0 0 400 520" role="group" aria-label="Odontograma">
+  ${arc(250,186,354,1)}${arc(270,174,6,0)}
+  <text class="cap" x="200" y="205" text-anchor="middle">Arcada superior</text>
+  <text class="cap" x="200" y="322" text-anchor="middle">Arcada inferior</text>
+  <text class="cap" x="8" y="264">Direito</text><text class="cap" x="392" y="264" text-anchor="end">Esquerdo</text>
+  ${GEO.map(g=>toothSvg(g,te[g.n],!nosel&&tooth===g.n)+`<text class="lb${ap.has(g.n)?' ap':''}" x="${g.lx.toFixed(1)}" y="${g.ly.toFixed(1)}">${g.n}</text>`).join('')}
+  ${braces(te)}
+  </svg>`;
+}
+const swatch=s=>`<svg width="30" height="26" viewBox="-15 -13 30 26" aria-hidden="true">${body(24,20,s,6)}</svg>`;
+
+/* ---------- boca 3D (WebGL próprio, sem biblioteca) ---------- */
+const V3={yaw:-.42,pitch:.14,zoom:1,open:20,hide:0};
+const CAMS={frente:[0,.1,20,0,1],lado:[-1.25,.08,18,0,1],oclusal:[0,1.12,26,1,1.2],cima:[0,-1.12,26,2,1.2]};
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return l?[a[0]/l,a[1]/l,a[2]/l]:[0,1,0]};
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const C3={tooth:[.97,.95,.89],gum:[.92,.5,.56],gumD:[.62,.24,.32],bone:[.91,.86,.76],gold:[.95,.74,.32],metal:[.74,.78,.82],amal:[.5,.57,.63],carie:[.33,.18,.07],canal:[.75,.1,.2],coral:[1,.33,.27],tongue:[.86,.43,.47],sel:[.05,.5,.68]};
+const MT={enamel:[.6,70],gum:[.35,30],bone:[.06,8],metal:[1.1,110],gold:[1,80],amal:[.9,90],tongue:[.3,26]};
+function archP(a,b,phi,y){const r=phi*Math.PI/180;return[-a*Math.cos(r),y,b*Math.sin(r)]}
+function archT(a,b,phi){const r=phi*Math.PI/180;return nrm([a*Math.sin(r),0,b*Math.cos(r)])}
+function archO(a,b,phi){const r=phi*Math.PI/180;return nrm([-Math.cos(r)/a,0,Math.sin(r)/b])}
+
+let B;
+function nb(){B={p:[],n:[],c:[],m:[],i:[],x:[]}}
+function vtx(p,n,c,m,id,g){B.p.push(p[0],p[1],p[2]);B.n.push(n[0],n[1],n[2]);B.c.push(c[0],c[1],c[2]);B.m.push(m[0],m[1]);B.i.push(id,g);return B.p.length/3-1}
+function grid(R,Cn,fn,wrap,id,g,ref){
+  const base=B.p.length/3,V=[];
+  for(let i=0;i<R;i++)for(let j=0;j<Cn;j++)V.push(fn(i,j));
+  const N=V.map(()=>[0,0,0]),T=[],J=wrap?Cn:Cn-1;
+  for(let i=0;i<R-1;i++)for(let j=0;j<J;j++){const a=i*Cn+j,b=i*Cn+(j+1)%Cn,c=(i+1)*Cn+(j+1)%Cn,d=(i+1)*Cn+j;T.push([a,b,c],[a,c,d])}
+  T.forEach(t=>{const f=crs(sub(V[t[1]].p,V[t[0]].p),sub(V[t[2]].p,V[t[0]].p));t.forEach(k=>{N[k]=add(N[k],f)})});
+  V.forEach((v,k)=>{let n=nrm(N[k]);const r=typeof ref==='function'?ref(Math.floor(k/Cn)):ref;if(dot(n,sub(v.p,r))<0)n=mul(n,-1);vtx(v.p,n,v.c,v.m,id,g)});
+  T.forEach(t=>B.x.push(base+t[0],base+t[1],base+t[2]));
+}
+function tube(path,rx,ry,sides,col,mat,id,g,closed){
+  const L=path.length,base=B.p.length/3,fr=[];
+  for(let i=0;i<L;i++){const t=closed?nrm(sub(path[(i+1)%L],path[(i-1+L)%L])):nrm(sub(path[Math.min(i+1,L-1)],path[Math.max(i-1,0)]));
+    const up=Math.abs(t[1])>.9?[0,0,1]:[0,1,0],n=nrm(crs(t,up)),b=crs(n,t);fr.push([t,n,b]);
+    for(let k=0;k<sides;k++){const a=k/sides*Math.PI*2,c=Math.cos(a),s=Math.sin(a);vtx(add(path[i],add(mul(n,c*rx),mul(b,s*ry))),nrm(add(mul(n,c/rx),mul(b,s/ry))),col,mat,id,g)}}
+  const S=closed?L:L-1;
+  for(let i=0;i<S;i++)for(let k=0;k<sides;k++){const i2=(i+1)%L,k2=(k+1)%sides,a=base+i*sides+k,b=base+i*sides+k2,c=base+i2*sides+k2,d=base+i2*sides+k;B.x.push(a,b,c,a,c,d)}
+  if(!closed)[[0,-1],[L-1,1]].forEach(([i,sg])=>{const[t,n,b]=fr[i],cn=vtx(path[i],mul(t,sg),col,mat,id,g),st=B.p.length/3;
+    for(let k=0;k<sides;k++){const a=k/sides*Math.PI*2;vtx(add(path[i],add(mul(n,Math.cos(a)*rx),mul(b,Math.sin(a)*ry))),mul(t,sg),col,mat,id,g)}
+    for(let k=0;k<sides;k++)B.x.push(cn,st+k,st+(k+1)%sides)});
+}
+function ellip(c,r,col,mat,id,g,la,lo){
+  la=la||12;lo=lo||20;const base=B.p.length/3;
+  for(let i=0;i<=la;i++)for(let j=0;j<=lo;j++){const t=i/la*Math.PI,f=j/lo*Math.PI*2,u=[Math.sin(t)*Math.cos(f),Math.cos(t),Math.sin(t)*Math.sin(f)];
+    vtx([c[0]+u[0]*r[0],c[1]+u[1]*r[1],c[2]+u[2]*r[2]],nrm([u[0]/r[0],u[1]/r[1],u[2]/r[2]]),col,mat,id,g)}
+  for(let i=0;i<la;i++)for(let j=0;j<lo;j++){const a=base+i*(lo+1)+j,b=a+1,c2=a+lo+2,d=a+lo+1;B.x.push(a,b,c2,a,c2,d)}
+}
+function box(c,T,O,w,h,d,col,mat,id,g){
+  const Y=[0,1,0],ax=[[T,Y,O,w,h,d],[Y,O,T,h,d,w],[O,T,Y,d,w,h]];
+  ax.forEach(([A,U,W,la,lu,lw])=>[1,-1].forEach(sg=>{const n=mul(A,sg),ce=add(c,mul(A,sg*la/2)),base=B.p.length/3;
+    [[1,1],[1,-1],[-1,-1],[-1,1]].forEach(([u,v])=>vtx(add(ce,add(mul(U,u*lu/2),mul(W,v*lw/2))),n,col,mat,id,g));B.x.push(base,base+1,base+2,base,base+2,base+3)}));
+}
+const D3={1:[.34,.2,.46],2:[.28,.18,.42],3:[.3,.27,.5],4:[.3,.32,.4],5:[.3,.32,.4],6:[.44,.42,.37],7:[.42,.4,.35],8:[.38,.38,.33]};
+const PROF=[[.8,-.25],[.86,.04],[.94,.24],[1,.44],[.99,.6],[.94,.74],[.86,.85]];
+function crownPt(cn,T,O,w,d,ex,s,a){const c=Math.cos(a),q=Math.sin(a);return add(cn,add(mul(T,w/2*s*Math.sign(c)*Math.pow(Math.abs(c),2/ex)),mul(O,d/2*s*Math.sign(q)*Math.pow(Math.abs(q),2/ex))))}
+function toothMesh(n,cn,T,O,yg,dir,t,g){
+  const k=n%10,[w,d,h]=D3[k].map(v=>v*1.12),s=t.s||'saudavel',ex=k<=3?2.3:2.9,CN=22;
+  if(s==='extraido'){ellip([cn[0],yg+dir*.2,cn[2]],[w*.36,.035,d*.36],C3.gumD,MT.gum,n,g,6,14);return}
+  const K=k>=6?4:k>=4?2:0,cH=h*(k>=6?.1:k>=4?.12:k===3?.1:.05);
+  let base=s==='coroa'?C3.gold:s==='implante'?C3.metal:C3.tooth,mat=s==='coroa'?MT.gold:s==='implante'?MT.metal:MT.enamel;
+  if(t.sens)base=mix(base,C3.coral,.22);
+  const rings=PROF.map(([sc,e])=>({sc,e,o:0}));for(let q=1;q<=6;q++)rings.push({sc:.86*(1-q/6),e:.85,o:q/6});
+  const axisY=yg+dir*h*.45;
+  grid(rings.length,CN,(i,j)=>{
+    const r=rings[i],a=(j/CN)*Math.PI*2,sp=r.sc/.86;let dy=0;
+    if(r.o>0){if(K)dy=cH*Math.pow(Math.sin(Math.PI*Math.min(sp,1)),1.2)*(.5+.5*Math.cos(K*a+(K===4?Math.PI/4:0)));else if(k===3)dy=cH*(1-sp)*1.4;else dy=cH*(1-sp*sp)*.6;dy+=r.o*h*.02}
+    const pp=crownPt(cn,T,O,w,d,ex,r.sc,a);pp[1]=yg+dir*(r.e*h+dy);
+    let c=base,m=mat;
+    if(i<2)c=mul(c,.72+.14*i);
+    if(r.o>0){if(s==='obturado'&&sp<.66){c=C3.amal;m=MT.amal}
+      if(s==='canal'&&sp<.4){c=C3.canal;m=MT.amal}
+      if(s==='carie'&&sp>.15&&sp<.8&&Math.abs(Math.atan2(Math.sin(a-.9),Math.cos(a-.9)))<.9){c=C3.carie;m=MT.bone}}
+    return{p:pp,c,m};
+  },true,n,g,()=>[cn[0],axisY,cn[2]]);
+  if(t.sens){const ring=[];for(let j=0;j<24;j++){const p=crownPt(cn,T,O,w,d,ex,.97,j/24*Math.PI*2);p[1]=yg+dir*h*.1;ring.push(p)}tube(ring,.024,.024,8,C3.coral,MT.gum,n,g,true)}
+  return {w,d,h};
+}
+function build3(p){
+  nb();const te=(p&&p.te)||{};
+  // maxila: osso, palato e gengiva superior
+  const mx=[];for(let f=4;f<=176;f+=5)mx.push(archP(2.1,2.62,f,.84));tube(mx,.3,.2,16,C3.bone,MT.bone,0,1);
+  grid(9,35,(i,j)=>{const f=8+j/34*164,t=i/8,e=archP(1.78,2.22,f,.6),c=[0,.6,.25],pp=add(mul(e,1-t),mul(c,t));pp[1]=.6+.24*Math.sin(t*Math.PI/2);return{p:pp,c:mix(C3.gum,[1,.8,.8],.12),m:MT.gum}},false,0,1,[0,-1,.3]);
+  const gu=[];for(let f=5;f<=175;f+=3)gu.push(archP(2.05,2.55,f,.52));tube(gu,.3,.24,18,C3.gum,MT.gum,0,1);
+  // mandíbula: corpo, ramos, côndilos, gengiva inferior e língua
+  const mb=[];for(let f=-14;f<=194;f+=5)mb.push(archP(2.02,2.45,f,-.92));tube(mb,.24,.32,16,C3.bone,MT.bone,0,2);
+  [[-14,-1],[194,1]].forEach(([f,sg])=>{const a=archP(2.02,2.45,f,-.92),c=[sg*2.2,.72,-1.1],path=[];for(let i=0;i<=10;i++){const t=i/10;path.push([a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t,a[2]+(c[2]-a[2])*t-Math.sin(t*Math.PI)*.2])}
+    tube(path,.15,.26,14,C3.bone,MT.bone,0,2);ellip(c,[.2,.17,.28],C3.bone,MT.bone,0,2,10,16)});
+  const gl2=[];for(let f=5;f<=175;f+=3)gl2.push(archP(1.95,2.4,f,-.52));tube(gl2,.3,.24,18,C3.gum,MT.gum,0,2);
+  ellip([0,-.8,.3],[1,.2,1.2],C3.tongue,MT.tongue,0,2,14,24);
+  // dentes, brackets e fio
+  [[UP,2.05,2.55,.5,-1,1],[LO,1.95,2.4,-.5,1,2]].forEach(([arr,a,b,yg,dir,g])=>{
+    const wire=[];
+    arr.forEach((n,i)=>{const phi=14+(i+.5)/16*152,cn=archP(a,b,phi,yg),T=archT(a,b,phi),O=archO(a,b,phi),t=te[n]||{};
+      const r=toothMesh(n,cn,T,O,yg,dir,t,g);
+      if(r&&hasBr(t)){const bc=add([cn[0],yg+dir*r.h*.56,cn[2]],mul(O,r.d/2*.93+.03));box(bc,T,O,.12,.1,.06,C3.metal,MT.metal,n,g);wire.push(add(bc,mul(O,.035)))}});
+    if(wire.length>1)tube(wire,.017,.017,8,C3.metal,MT.metal,0,g);
+  });
+}
+const M4={
+  mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o},
+  per(f,as,n,fa){const t=1/Math.tan(f/2);return new Float32Array([t/as,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0])},
+  tr(x,y,z){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1])},
+  rx(a){const c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1])},
+  ry(a){const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1])}
+};
+const VS=`attribute vec3 aP,aN,aC;attribute vec2 aM,aI;uniform mat4 uPr,uVw,uJw;varying vec3 vN,vV,vC;varying vec2 vM;varying float vId,vG;
+void main(){vec4 p=vec4(aP,1.);vec3 n=aN;if(aI.y>1.5){p=uJw*p;n=(uJw*vec4(n,0.)).xyz;}vec4 q=uVw*p;vV=q.xyz;vN=(uVw*vec4(n,0.)).xyz;vC=aC;vM=aM;vId=aI.x;vG=aI.y;gl_Position=uPr*q;}`;
+const FS=`precision mediump float;varying vec3 vN,vV,vC;varying vec2 vM;varying float vId,vG;uniform float uSel,uHov,uHide,uPick;
+void main(){if(uHide>.5&&abs(vG-uHide)<.5)discard;
+if(uPick>.5){gl_FragColor=vec4(vId/255.,0.,0.,1.);return;}
+vec3 N=normalize(vN),V=normalize(-vV);if(dot(N,V)<0.)N=-N;
+vec3 c=pow(vC,vec3(2.2));
+if(vId>.5&&abs(vId-uSel)<.5)c=mix(c,vec3(.0,.32,.62),.6);else if(vId>.5&&abs(vId-uHov)<.5)c=mix(c,vec3(1.),.18);
+vec3 L1=normalize(vec3(-.45,.65,.65)),L2=normalize(vec3(.7,-.1,.45)),L3=normalize(vec3(.1,.5,-1.));
+vec3 hemi=mix(vec3(.30,.24,.22),vec3(.55,.6,.68),N.y*.5+.5);
+vec3 dif=vec3(1.,.97,.92)*max(dot(N,L1),0.)*.95+vec3(.75,.85,1.)*max(dot(N,L2),0.)*.35;
+float sp=pow(max(dot(N,normalize(L1+V)),0.),vM.y)*vM.x+pow(max(dot(N,normalize(L2+V)),0.),vM.y)*vM.x*.3;
+float rim=pow(1.-max(dot(N,V),0.),3.)*.35+max(dot(N,L3),0.)*.15;
+vec3 col=c*(hemi*.7+dif)+sp*mix(vec3(1.),c*1.6,step(.95,vM.x))+rim*vec3(.85,.9,1.)*c;
+col=col/(col+vec3(.85))*1.75;
+gl_FragColor=vec4(pow(col,vec3(1./2.2)),1.);}`;
+let gl=null,glOK=null,PR=null,LOC={},BUF={},NI=0,IT=0,FB=null,fbW=0,fbH=0,dataKey='',raf3=0,hov=0;
+const cv3=document.createElement('canvas');cv3.id='cv';cv3.setAttribute('role','img');cv3.setAttribute('aria-label','Boca 3D com mandíbula; use a visão 2D para navegar por teclado');
+function initGL(){
+  gl=cv3.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false})||cv3.getContext('experimental-webgl');
+  if(!gl)return false;
+  IT=gl.getExtension('OES_element_index_uint')?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  PR=gl.createProgram();gl.attachShader(PR,sh(gl.VERTEX_SHADER,VS));gl.attachShader(PR,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(PR);
+  if(!gl.getProgramParameter(PR,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(PR));
+  gl.useProgram(PR);
+  ['aP','aN','aC','aM','aI'].forEach(a=>LOC[a]=gl.getAttribLocation(PR,a));
+  ['uPr','uVw','uJw','uSel','uHov','uHide','uPick'].forEach(u=>LOC[u]=gl.getUniformLocation(PR,u));
+  gl.enable(gl.DEPTH_TEST);dataKey='';FB=null;fbW=fbH=0;
+  return true;
+}
+function upload(){
+  const set=(k,arr,sz)=>{if(!BUF[k])BUF[k]=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,BUF[k]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);gl.enableVertexAttribArray(LOC[k]);gl.vertexAttribPointer(LOC[k],sz,gl.FLOAT,false,0,0)};
+  set('aP',B.p,3);set('aN',B.n,3);set('aC',B.c,3);set('aM',B.m,2);set('aI',B.i,2);
+  if(!BUF.x)BUF.x=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,BUF.x);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,IT===gl.UNSIGNED_INT?new Uint32Array(B.x):new Uint16Array(B.x),gl.STATIC_DRAW);NI=B.x.length;
+}
+function mats(){
+  const W=cv3.clientWidth||1,H=cv3.clientHeight||1,as=W/H,D=Math.max(10.8,12.5/as)/V3.zoom;
+  const vw=M4.mul(M4.tr(0,.3,-D),M4.mul(M4.rx(V3.pitch),M4.mul(M4.ry(V3.yaw),M4.tr(0,.1,-.35))));
+  const a=V3.open*Math.PI/180,jw=M4.mul(M4.tr(0,.72,-1.1),M4.mul(M4.rx(a),M4.tr(0,-.72,1.1)));
+  return{pr:M4.per(30*Math.PI/180,as,.5,40),vw,jw};
+}
+function pass(pick){
+  const m=mats();
+  gl.uniformMatrix4fv(LOC.uPr,false,m.pr);gl.uniformMatrix4fv(LOC.uVw,false,m.vw);gl.uniformMatrix4fv(LOC.uJw,false,m.jw);
+  gl.uniform1f(LOC.uSel,tooth||0);gl.uniform1f(LOC.uHov,pick?0:hov);gl.uniform1f(LOC.uHide,V3.hide);gl.uniform1f(LOC.uPick,pick?1:0);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(NI)gl.drawElements(gl.TRIANGLES,NI,IT,0);
+}
+function draw3(){
+  if(!gl||!cv3.isConnected||gl.isContextLost())return;
+  const dpr=Math.min(devicePixelRatio||1,2),W=Math.round(cv3.clientWidth*dpr),H=Math.round(cv3.clientHeight*dpr);if(!W||!H)return;
+  if(cv3.width!==W||cv3.height!==H){cv3.width=W;cv3.height=H}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);pass(false);
+}
+const req3=()=>{if(!raf3)raf3=requestAnimationFrame(()=>{raf3=0;draw3()})};
+function pick3(x,y){
+  if(!gl)return 0;const W=Math.max(1,Math.round(cv3.clientWidth/2)),H=Math.max(1,Math.round(cv3.clientHeight/2));
+  if(!FB||fbW!==W||fbH!==H){
+    if(FB){gl.deleteFramebuffer(FB.f);gl.deleteTexture(FB.t);gl.deleteRenderbuffer(FB.d)}
+    const f=gl.createFramebuffer(),t=gl.createTexture(),d=gl.createRenderbuffer();
+    gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,W,H);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);
+    FB={f,t,d};fbW=W;fbH=H;
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,FB.f);gl.viewport(0,0,W,H);pass(true);
+  const px=new Uint8Array(4);gl.readPixels(Math.min(W-1,Math.max(0,Math.floor(x/2))),Math.min(H-1,Math.max(0,H-1-Math.floor(y/2))),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  const n=px[0];return GEO.some(g=>g.n===n)?n:0;
+}
+function tween(to,ms){
+  if(reduce||!ms){Object.assign(V3,to);req3();return}
+  const from={...V3},t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);for(const key in to){if(key==='hide')continue;V3[key]=from[key]+(to[key]-from[key])*e}draw3();if(k<1)requestAnimationFrame(step)};
+  V3.hide=to.hide;requestAnimationFrame(step);
+}
+{
+  const pts=new Map();let st=null,vel=[0,0],inert=0;
+  const xy=e=>{const r=cv3.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  const tipEl=()=>document.getElementById('tip');
+  cv3.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);cv3.setPointerCapture(e.pointerId);cancelAnimationFrame(inert);
+    if(pts.size===1)st={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,m:0,t:performance.now()};else st=Object.assign(st||{},{m:99,pd:null});
+    const t=tipEl();if(t)t.style.display='none'});
+  cv3.addEventListener('pointermove',e=>{
+    if(pts.has(e.pointerId)){pts.set(e.pointerId,[e.clientX,e.clientY]);
+      if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(st.pd)V3.zoom=Math.max(.6,Math.min(2.4,V3.zoom*d/st.pd));st.pd=d;req3();return}
+      if(st){const dx=e.clientX-st.lx,dy=e.clientY-st.ly;st.m+=Math.abs(dx)+Math.abs(dy);st.lx=e.clientX;st.ly=e.clientY;vel=[dx,dy];
+        V3.yaw+=dx*.009;V3.pitch=Math.max(-1.35,Math.min(1.35,V3.pitch+dy*.009));req3()}return}
+    if(e.pointerType!=='mouse')return;
+    const[x,y]=xy(e),n=pick3(x,y),t=tipEl();
+    if(n!==hov){hov=n;req3()}
+    if(t){if(n){const d=(cur()&&cur().te||{})[n]||{};t.textContent='Dente '+n+' · '+(ST[d.s]||'Saudável')+(d.sens?' · sensível':'')+(d.br?' · aparelho':'');t.style.display='block';t.style.left=Math.min(x+14,cv3.clientWidth-t.offsetWidth-6)+'px';t.style.top=Math.max(4,y-36)+'px';cv3.style.cursor='pointer'}else{t.style.display='none';cv3.style.cursor=''}}
+  });
+  const end=e=>{const was=pts.has(e.pointerId);pts.delete(e.pointerId);if(!was||pts.size)return;
+    if(st&&st.m<6){const[x,y]=xy(e),n=pick3(x,y);draw3();if(n){tooth=tooth===n?null:n;req3();renderPanel();if(tooth&&innerWidth<1060)$('#panel').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}}
+    else if(st&&!reduce&&Math.abs(vel[0])+Math.abs(vel[1])>2){let[vx,vy]=vel;const go=()=>{vx*=.92;vy*=.92;V3.yaw+=vx*.009;V3.pitch=Math.max(-1.35,Math.min(1.35,V3.pitch+vy*.009));draw3();if(Math.abs(vx)+Math.abs(vy)>.3)inert=requestAnimationFrame(go)};inert=requestAnimationFrame(go)}
+    st=null};
+  cv3.addEventListener('pointerup',end);cv3.addEventListener('pointercancel',end);
+  cv3.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){const t=tipEl();if(t)t.style.display='none';if(hov){hov=0;req3()}}});
+  cv3.addEventListener('wheel',e=>{e.preventDefault();V3.zoom=Math.max(.6,Math.min(2.4,V3.zoom*(e.deltaY>0?.92:1.08)));req3()},{passive:false});
+  cv3.addEventListener('webglcontextlost',e=>e.preventDefault());
+  cv3.addEventListener('webglcontextrestored',()=>{BUF={};try{glOK=initGL()}catch{glOK=false}req3()});
+  const ro3=new ResizeObserver(req3);ro3.observe(cv3);
+}
+function setup3(p){
+  const v=$('#v3');if(!v)return;v.insertBefore(cv3,v.firstChild);
+  if(glOK===null){try{glOK=initGL()}catch(e){glOK=false;console.error(e)}}
+  if(!glOK){v.innerHTML='<p class="hint" style="padding:40px 20px">Este aparelho não conseguiu abrir a visão 3D. Use o odontograma 2D.</p>';return}
+  const key=p.id+JSON.stringify(p.te||{});
+  if(key!==dataKey){build3(p);upload();dataKey=key}
+  req3();
+}
+
+/* ---------- telas ---------- */
+const cur=()=>sel&&P[sel];
+function age(b){if(!b)return'';const[y,m,d]=b.split('-').map(Number),[ty,tm,td]=today().split('-').map(Number);let a=ty-y;if(tm<m||(tm===m&&td<d))a--;return a>=0?a+' anos':''}
+const pending=p=>(p.ap||[]).filter(a=>!a.done).length;
+const nextAp=p=>(p.ap||[]).filter(a=>!a.done).sort((x,y)=>(x.d+x.h).localeCompare(y.d+y.h))[0];
+const gr=p=>GR[p.grav]?p.grav:'rotina';
+const vmode=p=>vm[p.id]||(gr(p)==='complexo'?'3d':'2d');
+function match(p,q){return!q||[p.nome,p.tel,p.diag].some(v=>(v||'').toLowerCase().includes(q))}
+
+function renderHead(){
+  if(view==='agendar'){$('#dname').textContent=cfg&&cfg.nome?cfg.nome:'Consultório';$('#dmeta').textContent=[cfg&&cfg.clinica,'Agendamento online'].filter(Boolean).join(' · ');return}
+  $('#dname').textContent=cfg&&cfg.nome?cfg.nome:'Consultório';
+  $('#dmeta').textContent=cfg?[cfg.cro,cfg.clinica].filter(Boolean).join(' · ')||'Odontograma e agenda':(ready?'Configure seu perfil de dentista':'Carregando…');
+}
+function renderList(){
+  const q=$('#q').value.trim().toLowerCase();
+  const arr=Object.values(P).filter(p=>match(p,q)).sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt'));
+  $('#pl').innerHTML=arr.length?arr.map(p=>{const n=pending(p);return `<li><button type="button" data-p="${esc(p.id)}" aria-current="${p.id===sel}"><span><span class="dot ${gr(p)}" aria-label="${GR[gr(p)]}"></span>${esc(p.nome)}<small>${esc(p.diag||p.tel||'Sem diagnóstico')}</small></span>${n?`<span class="pill" title="Retornos pendentes">${n}</span>`:''}</button></li>`}).join(''):`<li class="hint" style="padding:10px 4px">${ready?(q?'Nenhum paciente encontrado.':'Nenhum paciente ainda.'):'Carregando…'}</li>`;
+}
+function renderMid(){
+  const p=cur(),m=$('#mid');
+  if(!ready){m.innerHTML=`<h2>Carregando…</h2>${mouthSvg(null)}`;return}
+  if(!Object.keys(P).length){m.innerHTML=`<div class="empty"><h2>Seu consultório está pronto</h2><p>Cadastre o primeiro paciente para abrir o odontograma dele. Cada dente pode ser marcado com o procedimento, sensibilidade, aparelho e um retorno agendado.</p><div class="row" style="justify-content:center"><button class="btn pri" type="button" data-act="new">Cadastrar paciente</button><button class="btn" type="button" data-act="sample">Ver 3 pacientes de exemplo</button></div></div>${mouthSvg(null)}`;return}
+  if(!p){m.innerHTML=`<h2>Escolha um paciente</h2><p class="sub">Toque em um nome na lista.</p>${mouthSvg(null)}`;return}
+  const v=vmode(p),g=gr(p);
+  const head=`<h2>${esc(p.nome)}</h2><p class="sub">${g!=='rotina'?`<span class="badge ${g}">${GR[g]}</span> `:''}${esc([age(p.nasc),AP[p.apar]].filter(Boolean).join(' · '))}</p>${p.diag?`<p class="dg">${esc(p.diag)}</p>`:''}
+  <div class="seg" role="group" aria-label="Visualização"><button type="button" data-v="2d" aria-pressed="${v==='2d'}">Odontograma 2D</button><button type="button" data-v="3d" aria-pressed="${v==='3d'}">Boca 3D com mandíbula</button></div>`;
+  if(v==='2d'){m.innerHTML=head+mouthSvg(p);return}
+  m.innerHTML=head+`<div id="v3"><div class="hint3">Arraste para girar · pinça ou roda para zoom · toque num dente</div><div id="tip"></div>
+  <div class="ctl"><button class="btn sm" type="button" data-cam="frente">Frente</button><button class="btn sm" type="button" data-cam="lado">Lado</button><button class="btn sm" type="button" data-cam="oclusal">Arcada inferior</button><button class="btn sm" type="button" data-cam="cima">Arcada superior</button>
+  <label for="op">Abrir boca <input type="range" id="op" min="0" max="32" value="${V3.open}"></label><button class="btn sm" type="button" data-zoom="1.15" aria-label="Aproximar">+</button><button class="btn sm" type="button" data-zoom="0.87" aria-label="Afastar">−</button></div></div>`;
+  setup3(p);
+}
+function apForm(n){
+  return `<h3 style="font-size:17px;font-weight:800">Agendar retorno${n?' para este dente':''}</h3>
+  <div class="two"><div><label for="ad">Data</label><input id="ad" type="date"></div><div><label for="ah">Hora</label><input id="ah" type="time" value="08:00"></div></div>
+  <label for="ac">Comentário</label><textarea id="ac" placeholder="${n?'Ex.: reavaliar sensibilidade ao frio':'Ex.: manutenção do aparelho'}"></textarea>
+  <button class="btn pri" type="button" data-act="agendar" style="margin-top:10px;width:100%">Agendar</button>`;
+}
+function renderPanel(){
+  const p=cur(),el=$('#panel');
+  if(!p){el.innerHTML=`<p class="hint">${ready&&Object.keys(P).length?'Selecione um paciente para ver os detalhes.':'Os detalhes do dente aparecem aqui.'}</p>`;return}
+  if(!tooth){
+    const te=p.te||{},cnt={};let sens=0,br=0;
+    Object.values(te).forEach(t=>{if(t.s&&t.s!=='saudavel')cnt[t.s]=(cnt[t.s]||0)+1;if(t.sens)sens++;if(hasBr(t))br++});
+    const chips=Object.entries(cnt).map(([s,c])=>`<span class="chip">${c} ${ST[s].toLowerCase()}</span>`).join('')+(sens?`<span class="chip" style="border-color:var(--acc);color:var(--acc)">${sens} com sensibilidade</span>`:'')+(br?`<span class="chip">${br} com bracket</span>`:'');
+    el.innerHTML=`<h2>Ficha</h2>
+    <p class="meta">${esc([p.nasc?'Nasc. '+fmt(p.nasc):'',p.tel].filter(Boolean).join(' · ')||'Sem dados de contato')}</p>
+    <div class="diag"><small>Diagnóstico · ${GR[gr(p)]}</small>${esc(p.diag||'Ainda não informado')}</div>
+    ${p.obs?`<p style="margin:10px 0 0"><strong>Obs.:</strong> ${esc(p.obs)}</p>`:''}
+    <div class="chips">${chips||'<span class="hint">Nenhum dente marcado ainda.</span>'}</div>
+    <div class="row" style="margin-top:12px"><button class="btn" type="button" data-act="edit">Editar ficha</button><button class="btn danger" type="button" data-act="del">Excluir</button></div>
+    <hr><h3 style="font-size:17px;font-weight:800">Aparelho ortodôntico</h3>
+    <p class="hint" style="margin:4px 0 0">${p.apar?esc(AP[p.apar]):'Sem aparelho'}${br?` · brackets em ${br} dentes`:''}</p>
+    <div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-br="up">Colocar na superior</button><button class="btn sm" type="button" data-br="lo">Colocar na inferior</button>${br?'<button class="btn sm danger" type="button" data-br="off">Retirar</button>':''}</div>
+    <hr>${apForm(null)}`;
+    $('#ad').value=today();return;
+  }
+  const t=(p.te||{})[tooth]||{},s=t.s||'saudavel';
+  const hist=(p.hi||[]).filter(h=>+h.n===tooth).slice(0,6);
+  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Dente ${tooth}</h2><p class="meta">${esc(toothName(tooth))}</p></div><button class="btn" type="button" data-act="close">Fechar</button></div>
+  <div class="sts" role="group" aria-label="Situação do dente">${Object.keys(ST).map(k=>`<button type="button" data-st="${k}" aria-pressed="${k===s}">${swatch(k)}${ST[k]}</button>`).join('')}</div>
+  <label class="chk"><input type="checkbox" id="sens" ${t.sens?'checked':''}> Sensibilidade</label>
+  <label class="chk"><input type="checkbox" id="br" ${t.br?'checked':''}> Aparelho (bracket neste dente)</label>
+  <label for="tn">Anotação do dente</label><textarea id="tn" placeholder="Ex.: resina classe II, face oclusal">${esc(t.no||'')}</textarea>
+  <button class="btn" type="button" data-act="nota" style="margin-top:8px">Salvar anotação</button>
+  <hr>${apForm(tooth)}
+  ${hist.length?`<hr><h3 style="font-size:17px;font-weight:800">Histórico deste dente</h3><ul class="mini">${hist.map(h=>`<li><strong>${esc(fmt(h.t))}</strong> · ${esc(h.a)}${h.c?' — '+esc(h.c):''}</li>`).join('')}</ul>`:''}`;
+  $('#ad').value=today();
+}
+function renderAgenda(){
+  const t=today(),all=[];
+  Object.values(P).forEach(p=>(p.ap||[]).forEach(a=>{if(!a.done)all.push({p,a})}));
+  all.sort((x,y)=>(x.a.d+x.a.h).localeCompare(y.a.d+y.a.h));
+  if(!all.length){$('#ag').innerHTML=`<p class="hint">${ready?'Nenhum retorno agendado. Agende pela ficha do paciente ou por um dente.':'Carregando…'}</p>`;return}
+  const groups=[['Atrasados',all.filter(x=>x.a.d<t),'late'],['Hoje',all.filter(x=>x.a.d===t),''],['Próximos',all.filter(x=>x.a.d>t),'']];
+  const W=['dom','seg','ter','qua','qui','sex','sáb'];
+  $('#ag').innerHTML=groups.filter(g=>g[1].length).map(([n,arr,c])=>`<div class="grp ${c}">${n}</div><ul class="ag">${arr.map(({p,a})=>{const[y,m,d]=a.d.split('-').map(Number),wd=W[new Date(y,m-1,d).getDay()];return `<li class="${c}"><div class="dt">${pad(d)}/${pad(m)}<small>${wd} ${esc(a.h||'')}</small></div><div><strong>${esc(p.nome)}</strong>${a.n?` · <span class="chip">Dente ${esc(a.n)}</span>`:''}<div class="hint">${esc(a.c||'Sem comentário')}</div></div><div class="row"><button class="btn" type="button" data-open="${esc(p.id)}" data-tooth="${esc(a.n||'')}">Abrir</button>${waBtn(p.tel,`Olá, ${p.nome.split(' ')[0]}! Lembrete da sua consulta${cfg&&cfg.nome?' com '+cfg.nome:''} em ${wday(a.d)}, ${fmt(a.d)} às ${a.h}.${cfg&&cfg.clinica?' Local: '+cfg.clinica+'.':''} Se precisar remarcar, responda esta mensagem.`,'Lembrar')}<button class="btn pri" type="button" data-done="${esc(p.id)}" data-ap="${esc(a.id)}">Concluir</button></div></li>`}).join('')}</ul>`).join('');
+}
+function renderHist(){
+  const p=cur();
+  $('#hh').textContent=p?'Histórico de '+p.nome.split(' ')[0]:'Histórico do paciente';
+  if(!p||!(p.hi||[]).length){$('#hist').innerHTML=`<p class="hint">${p?'Nada registrado ainda. Cada marcação entra aqui com data e hora.':'Selecione um paciente.'}</p>`;return}
+  $('#hist').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Dente</th><th>Registro</th><th>Detalhe</th></tr></thead><tbody>${p.hi.slice(0,40).map(h=>`<tr><td>${esc(fmt(h.t))} ${esc(String(h.t).slice(11))}</td><td>${h.n?esc(h.n):'—'}</td><td>${esc(h.a)}</td><td>${esc(h.c||'')}</td></tr>`).join('')}</tbody></table></div>`;
+}
+const FL=[['todos','Todos'],['rotina','Rotina'],['atencao','Atenção'],['complexo','Casos complexos'],['aparelho','Com aparelho'],['retorno','Com retorno']];
+function renderLV(){
+  const all=Object.values(P),q=$('#q2').value.trim().toLowerCase(),t=today();
+  const cnt={complexo:all.filter(p=>gr(p)==='complexo').length,ap:all.filter(p=>p.apar||Object.values(p.te||{}).some(hasBr)).length,late:all.filter(p=>(p.ap||[]).some(a=>!a.done&&a.d<t)).length};
+  $('#stat').innerHTML=`<div><b>${all.length}</b>pacientes</div><div class="r"><b>${cnt.complexo}</b>casos complexos</div><div><b>${cnt.ap}</b>com aparelho</div><div class="r"><b>${cnt.late}</b>com retorno atrasado</div>`;
+  $('#flt').innerHTML=FL.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${flt===k}">${l}</button>`).join('');
+  const ok=p=>flt==='todos'||(flt==='aparelho'?(p.apar||Object.values(p.te||{}).some(hasBr)):flt==='retorno'?pending(p)>0:gr(p)===flt);
+  const rank={complexo:0,atencao:1,rotina:2};
+  const arr=all.filter(p=>ok(p)&&match(p,q)).sort((a,b)=>rank[gr(a)]-rank[gr(b)]||(a.nome||'').localeCompare(b.nome||'','pt'));
+  if(!all.length){$('#cards').innerHTML=`<div class="empty" style="grid-column:1/-1"><p>${ready?'Nenhum paciente cadastrado ainda.':'Carregando…'}</p>${ready?'<div class="row" style="justify-content:center"><button class="btn pri" type="button" data-act="new">Cadastrar paciente</button><button class="btn" type="button" data-act="sample">Ver 3 pacientes de exemplo</button></div>':''}</div>`;return}
+  $('#cards').innerHTML=arr.length?arr.map(p=>{const g=gr(p),nx=nextAp(p),te=Object.values(p.te||{});const tr=te.filter(x=>x.s&&x.s!=='saudavel').length;
+    return `<article class="pc">${mouthSvg(p,true)}<div><h3>${esc(p.nome)}</h3><div class="row" style="margin-top:6px"><span class="badge ${g}">${GR[g]}</span>${p.apar?`<span class="badge">${esc(AP[p.apar])}</span>`:''}</div>
+    <p class="dg">${esc(p.diag||'Sem diagnóstico registrado')}</p>
+    <p class="meta">${esc([age(p.nasc),tr?tr+' dentes tratados':'',nx?'Retorno '+fmt(nx.d)+(nx.d<t?' (atrasado)':''):''].filter(Boolean).join(' · '))}</p>
+    <button class="btn" type="button" data-open="${esc(p.id)}">Abrir atendimento</button></div></article>`}).join(''):`<p class="hint" style="grid-column:1/-1">Nenhum paciente neste filtro.</p>`;
+}
+function renderAll(force){
+  renderHead();renderList();renderMid();
+  const a=document.activeElement;
+  if(force||!(a&&$('#panel').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))renderPanel();
+  renderAgenda();renderHist();renderLV();renderReq();renderBook();syncBusy();
+}
+function route(){
+  const h=location.hash.slice(1);
+  view=role==='pac'?'agendar':['pacientes','pedidos','agendar'].includes(h)?h:'atendimento';
+  const pm=view==='agendar';$('#bkp').hidden=!pm||role==='pac';
+  const lk=role==='dent'&&!pm&&!unlocked;document.body.classList.toggle('pm',pm||lk);
+  $('#lock').hidden=!lk;
+  $('#va').hidden=lk||view!=='atendimento';$('#lv').hidden=lk||view!=='pacientes';$('#rv').hidden=lk||view!=='pedidos';$('#bk').hidden=view!=='agendar';
+  $('#vb').hidden=lk||!(view==='atendimento'||view==='pacientes');$('#hwrap').hidden=view!=='atendimento';
+  $('nav').hidden=pm||lk;$('#bcfg').hidden=pm||lk;$('#block').hidden=pm||lk;$('#block').textContent=mode==='api'?'Sair':'Bloquear';renderHead();if(lk)renderLock();
+  [['#na','atendimento'],['#nl','pacientes'],['#nr','pedidos']].forEach(([s,v])=>$(s).setAttribute('aria-current',view===v?'page':'false'));
+  if(view==='agendar'&&!myList().length&&!bkEdit)startEdit();
+  if(view==='atendimento'&&!lk)req3();
+  needCfg();
+}
+addEventListener('hashchange',route);
+
+/* ---------- ações ---------- */
+let tt;
+function toast(msg,undo){$('#tmsg').textContent=msg;$('#tundo').style.display=undo?'':'none';$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:3500)}
+$('#tundo').addEventListener('click',()=>{if(last){savePat(last);last=null;toast('Alteração desfeita')}});
+function change(fn,msg){const p=cur();if(!p)return;last=copy(p);const n=copy(p);n.te=n.te||{};n.hi=n.hi||[];n.ap=n.ap||[];fn(n);savePat(n);toast(msg,true)}
+function pick(id,n){sel=id;tooth=n||null;if(view!=='atendimento')location.hash='#atendimento';renderAll(true)}
+
+$('#pl').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)pick(b.dataset.p)});
+$('#q').addEventListener('input',renderList);
+$('#q2').addEventListener('input',renderLV);
+$('#mid').addEventListener('click',e=>{const g=e.target.closest('.th');if(g&&cur()){const n=+g.dataset.n;tooth=tooth===n?null:n;renderMid();renderPanel();const f=$(`.th[data-n="${n}"]`);if(f)f.focus({preventScroll:true});if(tooth&&innerWidth<1060)$('#panel').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}});
+$('#mid').addEventListener('keydown',e=>{const g=e.target.closest('.th');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('input',e=>{if(e.target.id==='op'){V3.open=+e.target.value;req3()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act],[data-st],[data-open],[data-done],[data-v],[data-cam],[data-zoom],[data-br],[data-f]');if(!b)return;
+  const act=b.dataset.act;
+  if(b.dataset.f){flt=b.dataset.f;renderLV();return}
+  if(b.dataset.v){const p=cur();if(p){vm[p.id]=b.dataset.v;renderMid()}return}
+  if(b.dataset.cam){const c=CAMS[b.dataset.cam];tween({yaw:c[0],pitch:c[1],open:c[2],hide:c[3],zoom:c[4]},420);const o=$('#op');if(o)o.value=c[2];return}
+  if(b.dataset.zoom){tween({zoom:Math.max(.6,Math.min(2.4,V3.zoom*+b.dataset.zoom)),hide:V3.hide},200);return}
+  if(b.dataset.br){const w=b.dataset.br,lbl={up:'arcada superior',lo:'arcada inferior',off:''}[w];
+    change(p=>{GEO.forEach(g=>{const k=g.n%10,t=p.te[g.n]||{};if(w==='off'){if(t.br){t.br=false;p.te[g.n]=t}return}
+      if((w==='up')!==!!g.up||k>7||t.s==='extraido')return;t.br=true;p.te[g.n]=t});
+      if(w!=='off'&&!p.apar)p.apar='fixo';if(w==='off')p.apar='';
+      p.hi.unshift({t:stamp(),n:'',a:w==='off'?'Aparelho retirado':'Aparelho instalado',c:lbl})},w==='off'?'Aparelho retirado':'Aparelho colocado na '+lbl);return}
+  if(b.dataset.st){const s=b.dataset.st,n=tooth;change(p=>{p.te[n]=Object.assign({},p.te[n],{s});if(s==='extraido')p.te[n].br=false;p.hi.unshift({t:stamp(),n,a:ST[s],c:''})},`Dente ${n}: ${ST[s].toLowerCase()}`);return}
+  if(b.dataset.open){pick(b.dataset.open,+b.dataset.tooth||null);$('#va').scrollIntoView({block:'start'});return}
+  if(b.dataset.done){const p=P[b.dataset.done];if(!p)return;last=copy(p);const n=copy(p);const a=(n.ap||[]).find(x=>x.id===b.dataset.ap);if(!a)return;a.done=true;n.hi=n.hi||[];n.hi.unshift({t:stamp(),n:a.n||'',a:'Retorno concluído',c:a.c||''});savePat(n);toast('Retorno concluído',true);return}
+  if(act==='new')openPat(null);
+  else if(act==='sample')sample();
+  else if(act==='edit')openPat(cur());
+  else if(act==='close'){tooth=null;renderMid();renderPanel()}
+  else if(act==='del')ask('Excluir paciente?',`A ficha de ${cur().nome}, com odontograma, histórico e retornos, será apagada.`,()=>delPat(sel));
+  else if(act==='nota'){const v=$('#tn').value.trim(),n=tooth;change(p=>{p.te[n]=Object.assign({},p.te[n],{no:v});p.hi.unshift({t:stamp(),n,a:'Anotação',c:v})},'Anotação salva')}
+  else if(act==='agendar'){const d=$('#ad').value,h=$('#ah').value,c=$('#ac').value.trim(),n=tooth||'';if(!d){$('#ad').focus();toast('Escolha a data do retorno');return}if(isPast(d,h)){$('#ah').focus();toast('Esse horário já passou');return}if(busySet().has(d+' '+h)){$('#ah').focus();toast('Já existe consulta ou pedido nesse horário');return}
+    change(p=>{p.ap.push({id:newId(),d,h,n,c,done:false});p.hi.unshift({t:stamp(),n,a:'Retorno agendado',c:fmt(d)+' '+h+(c?' — '+c:'')})},`Retorno marcado para ${fmt(d)} às ${h}`)}
+});
+document.addEventListener('change',e=>{
+  const id=e.target.id;if(id!=='sens'&&id!=='br')return;const v=e.target.checked,n=tooth;
+  const lb=id==='sens'?['Sensibilidade marcada','Sensibilidade removida']:['Bracket colocado','Bracket retirado'];
+  change(p=>{p.te[n]=Object.assign({},p.te[n],{[id]:v});if(id==='br'&&v&&!p.apar)p.apar='fixo';p.hi.unshift({t:stamp(),n,a:v?lb[0]:lb[1],c:''})},`Dente ${n}: ${(v?lb[0]:lb[1]).toLowerCase()}`);
+});
+
+let editing=null;
+function openPat(p){editing=p?p.id:null;$('#dpt').textContent=p?'Editar paciente':'Novo paciente';$('#pn').value=p?p.nome:'';$('#pt').value=p?p.tel||'':'';$('#pb').value=p?p.nasc||'':'';$('#pd').value=p?p.diag||'':'';$('#pg').value=p?gr(p):'rotina';$('#pa').value=p?p.apar||'':'';$('#po').value=p?p.obs||'':'';$('#dp').showModal();$('#pn').focus()}
+$('#pcancel').addEventListener('click',()=>$('#dp').close());
+$('#fp').addEventListener('submit',e=>{e.preventDefault();const nome=$('#pn').value.trim();if(!nome)return;
+  const base=editing&&P[editing]?copy(P[editing]):{id:newId(),te:{},hi:[{t:stamp(),n:'',a:'Ficha criada',c:''}],ap:[],criado:stamp()};
+  const dg=$('#pd').value.trim();if(editing&&dg!==(base.diag||''))base.hi.unshift({t:stamp(),n:'',a:'Diagnóstico atualizado',c:dg});
+  Object.assign(base,{nome,tel:$('#pt').value.trim(),nasc:$('#pb').value,diag:dg,grav:$('#pg').value,apar:$('#pa').value,obs:$('#po').value.trim()});
+  $('#dp').close();sel=base.id;if(!editing)tooth=null;if(view!=='atendimento')location.hash='#atendimento';savePat(base);toast(editing?'Ficha atualizada':'Paciente cadastrado')});
+
+function openCfg(){$('#cn').value=cfg&&cfg.nome||'';$('#cc').value=cfg&&cfg.cro||'';$('#ck').value=cfg&&cfg.clinica||'';if(!$('#dc').open)$('#dc').showModal()}
+$('#bcfg').addEventListener('click',openCfg);
+$('#fc').addEventListener('submit',e=>{e.preventDefault();const nome=$('#cn').value.trim();if(!nome)return;saveCfg({nome,cro:$('#cc').value.trim(),clinica:$('#ck').value.trim()});$('#dc').close()});
+
+let onYes=null;
+function ask(t,m,fn,lb){$('#dx').querySelector('[value=yes]').textContent=lb||'Excluir';$('#dxt').textContent=t;$('#dxm').textContent=m;onYes=fn;$('#dx').showModal()}
+$('#dx').addEventListener('close',()=>{if($('#dx').returnValue==='yes'&&onYes)onYes();onYes=null});
+
+function sample(){
+  const s=stamp(),a1=plus(7),a2=plus(30),a3=plus(1);
+  const br={};[17,16,15,14,13,12,11,21,22,23,24,25,26,27,47,46,45,44,43,42,41,31,32,33,34,35,36,37].forEach(n=>br[n]={br:true});
+  const ps=[
+   {id:newId(),nome:'Carla Mendes (exemplo)',tel:'(81) 5555-0123',nasc:'1991-04-18',grav:'atencao',apar:'',diag:'Cárie no 36 e sensibilidade ao frio no 24',obs:'Alergia a dipirona.',criado:s,
+    te:{16:{s:'obturado',no:'Resina oclusal'},26:{s:'canal'},36:{s:'carie'},46:{s:'extraido'},11:{s:'coroa'},24:{sens:true,no:'Dor ao frio'}},
+    ap:[{id:newId(),d:a1,h:'09:30',n:24,c:'Reavaliar sensibilidade ao frio',done:false}],
+    hi:[{t:s,n:24,a:'Retorno agendado',c:fmt(a1)+' 09:30'},{t:s,n:24,a:'Sensibilidade marcada',c:''},{t:s,n:16,a:'Obturado',c:'Resina oclusal'},{t:s,n:'',a:'Ficha criada',c:''}]},
+   {id:newId(),nome:'Pedro Albuquerque (exemplo)',tel:'(81) 5555-0456',nasc:'2011-09-02',grav:'rotina',apar:'fixo',diag:'Má oclusão classe II com apinhamento anterior — tratamento ortodôntico',obs:'',criado:s,
+    te:Object.assign(br,{18:{s:'extraido'},28:{s:'extraido'}}),
+    ap:[{id:newId(),d:a2,h:'14:00',n:'',c:'Manutenção mensal do aparelho',done:false}],
+    hi:[{t:s,n:'',a:'Aparelho instalado',c:'arcadas superior e inferior'},{t:s,n:'',a:'Ficha criada',c:''}]},
+   {id:newId(),nome:'Antônio Ferreira (exemplo)',tel:'(81) 5555-0789',nasc:'1958-01-27',grav:'complexo',apar:'',diag:'Periodontite avançada com perda dentária múltipla — reabilitação com implantes',obs:'Hipertenso, usa losartana.',criado:s,
+    te:{36:{s:'extraido'},37:{s:'extraido'},46:{s:'extraido'},47:{s:'extraido'},16:{s:'implante'},26:{s:'implante'},11:{s:'coroa'},21:{s:'coroa'},14:{s:'canal'},45:{s:'carie'},31:{sens:true},41:{sens:true},25:{s:'obturado'}},
+    ap:[{id:newId(),d:a3,h:'10:00',n:46,c:'Avaliar osso para implante no 46',done:false}],
+    hi:[{t:s,n:46,a:'Retorno agendado',c:fmt(a3)+' 10:00'},{t:s,n:'',a:'Ficha criada',c:''}]}];
+  ps.forEach(p=>{P[p.id]=p;if(mode==='db'||mode==='api')write(p)});if(mode==='local')lsPut();
+  sel=ps[2].id;tooth=null;renderAll(true);toast('3 pacientes de exemplo criados');
+}
+
+/* ---------- agendamento pelo paciente ---------- */
+const SLOTS=[];for(let m=8*60;m<=17*60+30;m+=30){if(m>=12*60&&m<13*60+30)continue;SLOTS.push(pad(Math.floor(m/60))+':'+pad(m%60))}
+const STQ={pendente:'Aguardando confirmação',confirmado:'Confirmado',remarcar:'Novo horário sugerido',recusado:'Não foi possível atender'};
+const WD=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const wday=d=>{if(!/^\d{4}-\d\d-\d\d$/.test(d||''))return'';const[y,m,x]=d.split('-').map(Number);return WD[new Date(y,m-1,x).getDay()]};
+let R={},role='dent',dor=new Set(),bkEdit=null,sugg='';
+const LSR='odonto-pedidos-v2';
+const lsR=()=>{try{return JSON.parse(localStorage.getItem(LSR))||{}}catch{return{}}};
+const lsRPut=()=>{try{localStorage.setItem(LSR,JSON.stringify(R))}catch{}};
+function normDoc(id,v){v=v||{};if(Array.isArray(v.lista))return{lista:v.lista.filter(x=>x&&typeof x==='object')};if(v.nome)return{lista:[Object.assign({},v,{id:v.id||id})]};return{lista:[]}}
+const myDocId=()=>mode==='db'?me:mode==='api'?'mine':'local';
+const myList=()=>((R[myDocId()]||{}).lista||[]);
+const allReq=()=>Object.entries(R).flatMap(([doc,v])=>(v.lista||[]).map(x=>Object.assign({},x,{doc})));
+const strip=r=>{const o=copy(r);delete o.doc;return o};
+function writeDoc(docId){
+  const v=R[docId];
+  if(mode==='db'){(v&&v.lista.length?db.doc('pedidos/'+docId).set(copy(v)):db.doc('pedidos/'+docId).delete()).catch(e=>toast('Não foi possível salvar o pedido: '+(e&&e.message||e)))}
+  else lsRPut();
+  renderAll(true);
+}
+function putItem(docId,item){if(mode==='api')return apiPut(docId,item);const L=((R[docId]||{}).lista||[]).filter(x=>x.id!==item.id);L.push(strip(item));L.sort((a,b)=>String(a.criado).localeCompare(String(b.criado)));R[docId]={lista:L};writeDoc(docId)}
+function dropItem(docId,id){if(mode==='api')return apiDrop(docId,id);R[docId]={lista:((R[docId]||{}).lista||[]).filter(x=>x.id!==id)};if(!R[docId].lista.length&&mode!=='db')delete R[docId];writeDoc(docId)}
+const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const toMin=h=>{const[a,b]=String(h||'0:0').split(':').map(Number);return a*60+b};
+const slotsFor=(d,skip)=>{const B=busySet(skip);return (d===today()?SLOTS.filter(s=>toMin(s)>=nowMin()+30):SLOTS).filter(s=>!d||!B.has(d+' '+s))};
+const isPast=(d,h)=>d<today()||(d===today()&&toMin(h)<=nowMin());
+const slotOpts=(v,d,skip)=>{const L=slotsFor(d||'',skip);return L.length?L.map(s=>`<option${s===v?' selected':''}>${s}</option>`).join(''):'<option value="">Sem horários livres neste dia</option>'};
+function fixSlots(sd,sh,skip){const d=$(sd).value,v=$(sh).value;$(sh).innerHTML=slotOpts(v,d,skip)}
+/* horários ocupados */
+let BUSYPUB=[],lastBusy=null,gotPd=false,gotRd=false;
+const ACT=['pendente','remarcar','confirmado'];
+function busySet(skip){
+  const S=new Set();
+  if(role==='dent'&&(mode!=='api'||(API.tok&&unlocked))){Object.values(P).forEach(p=>(p.ap||[]).forEach(a=>{if(!a.done&&a.d&&a.h)S.add(a.d+' '+a.h)}));allReq().forEach(r=>{if(ACT.includes(r.st)&&r.d&&r.h)S.add(r.d+' '+r.h)})}
+  else BUSYPUB.forEach(k=>S.add(k));
+  (skip||[]).forEach(k=>S.delete(k));return S;
+}
+function conflito(r){const k=r.d+' '+r.h;return Object.values(P).some(p=>(p.ap||[]).some(a=>!a.done&&a.d+' '+a.h===k))||allReq().some(x=>!(x.doc===r.doc&&x.id===r.id)&&ACT.includes(x.st)&&x.d+' '+x.h===k)}
+function syncBusy(){
+  if(mode!=='db'||role!=='dent'||!gotPd||!gotRd||lastBusy===null)return;
+  const arr=[...busySet()].filter(k=>k.slice(0,10)>=today()).sort(),j=JSON.stringify(arr);
+  if(j===lastBusy)return;lastBusy=j;db.doc('clinica/agenda').set({o:arr}).catch(()=>{lastBusy=''});
+}
+const editKey=()=>{const r=bkEdit&&bkEdit!=='new'?myList().find(x=>x.id===bkEdit):null;return r?[r.d+' '+r.h]:[]};
+/* WhatsApp */
+const digits=s=>String(s||'').replace(/\D/g,'');
+function waLink(tel,msg){let d=digits(tel);if(d.length<10)return'';if(d.length<=11)d='55'+d;return 'https://wa.me/'+d+'?text='+encodeURIComponent(msg)}
+function waBtn(tel,msg,label){const u=waLink(tel,msg);return u?`<a class="btn sm wa" href="${esc(u)}" target="_blank" rel="noopener">${label||'Avisar no WhatsApp'}</a>`:''}
+function waMsg(r){
+  const n=(r.nome||'').split(' ')[0],q=cfg&&cfg.nome?' com '+cfg.nome:'',l=cfg&&cfg.clinica?' Local: '+cfg.clinica+'.':'',w=`${wday(r.d)}, ${fmt(r.d)} às ${r.h}`;
+  if(r.st==='confirmado')return `Olá, ${n}! Sua consulta${q} está confirmada para ${w}.${l} Chegue 10 minutos antes. Se precisar remarcar, responda esta mensagem.`;
+  if(r.st==='remarcar')return `Olá, ${n}! O horário que você pediu não está disponível. Podemos atender${q} em ${w}?${r.resp?' '+r.resp:''} Responda para confirmar.`;
+  if(r.st==='recusado')return `Olá, ${n}! Não conseguimos atender seu pedido de horário.${r.resp?' '+r.resp:''}`;
+  return `Olá, ${n}! Recebemos seu pedido de consulta para ${w}. Em breve confirmamos.`;
+}
+/* pré-análise pelos sintomas selecionados (sem ler texto) */
+const SY=[
+ ['frio','Dói com gelado',1,'Sensibilidade ou cárie inicial: indicativo de obturação ou dessensibilização'],
+ ['doce','Dói com doce',1,'Possível cárie: indicativo de obturação'],
+ ['buraco','Buraco ou mancha escura no dente',1,'Possível cárie: indicativo de obturação'],
+ ['caiu','Obturação caiu ou quebrou',1,'Restauração com problema: indicativo de nova obturação'],
+ ['mastigar','Dói ao mastigar',1,'Dor ao mastigar: possível cárie profunda ou trinca; avaliar obturação'],
+ ['quente','Dói com quente',2,'Possível pulpite: indicativo de tratamento de canal'],
+ ['lateja','Dor latejante que não passa',2,'Possível pulpite: indicativo de tratamento de canal'],
+ ['noite','Dói à noite ou sem motivo',2,'Possível pulpite: indicativo de tratamento de canal'],
+ ['quebrou','Dente quebrado ou lascado',2,'Dente fraturado: indicativo de restauração ou coroa'],
+ ['mole','Dente mole',2,'Dente com mobilidade: avaliação da gengiva e do osso'],
+ ['sangra','Gengiva sangra',1,'Gengiva inflamada: indicativo de limpeza e avaliação periodontal'],
+ ['inchaco','Inchaço no rosto ou na gengiva',3,'Possível abscesso: avaliar tratamento de canal ou extração'],
+ ['febre','Febre',3,'Possível infecção: atendimento urgente'],
+ ['outros','Outros',0,'']];
+const SYM=Object.fromEntries(SY.map(x=>[x[0],x]));
+const NV=['Rotina','Rotina','Prioritário','Urgente'];
+function analise(sint,dentes,apar){
+  const it=[];let n=0;
+  (sint||[]).forEach(id=>{const x=SYM[id];if(x&&x[3]&&!it.includes(x[3])){it.push(x[3]);n=Math.max(n,x[2])}});
+  const ds=(dentes||[]).map(Number),siso=ds.filter(x=>x%10===8);
+  if(siso.length){it.push('Dor no siso ('+siso.join(', ')+'): avaliar extração do 3º molar');n=Math.max(n,2)}
+  if(apar)it.push('Avaliação ortodôntica para aparelho');
+  return{it,n,nv:NV[n]};
+}
+const selSint=()=>[...document.querySelectorAll('#bsx input:checked')].map(i=>i.value);
+function syncOutro(){const on=selSint().includes('outros');$('#bow').hidden=!on;$('#bo').required=on}
+function anHtml(a,pac){
+  if(!a.it.length)return pac?'<p class="hint" style="margin:0">Descreva o que sente e toque no dente para ver uma pré-análise.</p>':'';
+  return `<div class="an n${a.n}"><small>Pré-análise automática · ${a.nv}</small><ul>${a.it.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${a.n===3?'<p><strong>Inchaço no rosto com febre, ou dificuldade para engolir ou respirar: procure um pronto-socorro.</strong></p>':''}<p class="hint" style="font-size:13px;margin:4px 0 0">Não é diagnóstico. ${pac?'O dentista confirma na consulta.':'Confirme no exame clínico.'}</p></div>`;
+}
+function renderAn(){const el=$('#ban');if(el)el.innerHTML=anHtml(analise(selSint(),[...dor],$('#ba').checked),true)}
+function renderBook(){
+  $('#bkc').textContent=cfg?[cfg.nome,cfg.clinica].filter(Boolean).join(' · '):'';
+  const te={};dor.forEach(n=>te[n]={dor:true});
+  $('#bkm').innerHTML=mouthSvg({te},false,true);
+  $('#bkt').innerHTML=dor.size?[...dor].sort((a,b)=>a-b).map(n=>`<span class="chip" style="border-color:var(--acc)">Dente ${n} · ${esc(toothName(n))}</span>`).join(''):'<span class="hint">Nenhum dente marcado. Se não souber qual é, tudo bem.</span>';
+  const L=myList().slice().reverse(),editing=!!bkEdit;
+  $('#fb').hidden=!editing;$('#bkx').hidden=!L.length;$('.bkm').hidden=!editing;$('.bkg').style.gridTemplateColumns=editing?'':'minmax(0,720px)';$('#bkf').textContent=bkEdit&&bkEdit!=='new'?'Editar pedido':'Novo agendamento';renderAn();
+  if(editing){$('#bks').innerHTML='';return}
+  $('#bks').innerHTML=`<div class="row" style="margin-top:18px"><button class="btn pri" type="button" data-bk="new">+ Agendar outra consulta</button></div>`+L.map(r=>{
+    const c=r.st==='confirmado'?'ok':r.st==='recusado'||r.st==='remarcar'?'warn':'';
+    return `<div class="stc ${c}"><small>${esc(r.nome)} · ${esc(STQ[r.st]||r.st)}</small>
+    <b>${esc(wday(r.d))}, ${esc(fmt(r.d))} às ${esc(r.h)}</b>
+    <p>${r.st==='pendente'?'A clínica vai confirmar o horário. Esta tela atualiza sozinha.':r.st==='confirmado'?'Horário confirmado. Chegue 10 minutos antes.':r.st==='remarcar'?'A clínica sugeriu este novo horário. Se não puder, edite o pedido.':'A clínica não conseguiu atender este pedido.'}</p>
+    ${r.resp?`<p><strong>Mensagem da clínica:</strong> ${esc(r.resp)}</p>`:''}
+    <div class="row"><button class="btn sm" type="button" data-bk="edit" data-id="${esc(r.id)}">Editar</button><button class="btn sm danger" type="button" data-bk="cancel" data-id="${esc(r.id)}">Cancelar pedido</button></div></div>`}).join('');
+}
+function startEdit(id){
+  const r=id?myList().find(x=>x.id===id):null;bkEdit=r?r.id:'new';dor=new Set((r&&r.dentes)||[]);
+  $('#bn').value=r?r.nome:'';$('#bi').value=r?r.idade:'';$('#bt').value=r?r.tel:'';
+  document.querySelectorAll('#bsx input').forEach(i=>i.checked=!!(r&&(r.sint||[]).includes(i.value)));$('#bo').value=r?r.outro||'':'';syncOutro();
+  $('#bd').value=r&&!isPast(r.d,'23:59')?r.d:'';$('#bh').innerHTML=slotOpts(r?r.h:'08:00',$('#bd').value,editKey());$('#ba').checked=!!(r&&r.aparelho);
+  renderBook();
+}
+$('#bkm').addEventListener('click',e=>{const g=e.target.closest('.th');if(!g)return;const n=+g.dataset.n;dor.has(n)?dor.delete(n):dor.add(n);renderBook();const f=$(`#bkm .th[data-n="${n}"]`);if(f)f.focus({preventScroll:true})});
+$('#bkm').addEventListener('keydown',e=>{const g=e.target.closest('.th');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('#fb').addEventListener('submit',e=>{e.preventDefault();
+  if(!selSint().length){toast('Marque pelo menos um sintoma, ou "Outros" para escrever');$('#bsx input').focus();return}
+  const d=$('#bd').value;if(!d||d<today()){toast('Escolha uma data a partir de hoje');$('#bd').focus();return}
+  if(!$('#bh').value||isPast(d,$('#bh').value)){toast('Esse horário já passou. Escolha outro horário ou outro dia.');fixSlots('#bd','#bh',editKey());$('#bh').focus();return}
+  if(busySet(editKey()).has(d+' '+$('#bh').value)){toast('Esse horário acabou de ser ocupado. Escolha outro.');fixSlots('#bd','#bh',editKey());$('#bh').focus();return}
+  if(wday(d)==='domingo'){toast('A clínica não atende aos domingos');$('#bd').focus();return}
+  const old=bkEdit!=='new'?myList().find(x=>x.id===bkEdit):null,ss=selSint(),ou=ss.includes('outros')?$('#bo').value.trim():'';
+  Promise.resolve(putItem(myDocId(),{id:old?old.id:newId(),codigo:old?old.codigo||'':'',nome:$('#bn').value.trim(),idade:$('#bi').value.trim(),tel:$('#bt').value.trim(),sint:ss,outro:ou,
+    queixa:[...ss.filter(x=>x!=='outros').map(x=>SYM[x][1]),ou?'Outros: '+ou:''].filter(Boolean).join(' · '),dentes:[...dor].sort((a,b)=>a-b),aparelho:$('#ba').checked,d,h:$('#bh').value,st:'pendente',resp:'',criado:old?old.criado:stamp(),atual:stamp(),pid:old?old.pid||'':''})).then(r=>{if(r===null)return;
+  bkEdit=null;dor=new Set();renderBook();toast('Pedido enviado para a clínica');scrollTo({top:0,behavior:reduce?'auto':'smooth'})})});
+$('#bkx').addEventListener('click',()=>{if(myList().length){bkEdit=null;dor=new Set();renderBook()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const k=b.dataset.bk;
+  if(k==='new')startEdit();
+  if(k==='edit')startEdit(b.dataset.id);
+  if(k==='cancel'){const id=b.dataset.id;ask('Cancelar pedido?','Este pedido de horário será apagado.',()=>{dropItem(myDocId(),id);if(!myList().length)startEdit()},'Cancelar pedido')}});
+
+/* ---------- pedidos, na visão do dentista ---------- */
+function renderReq(){
+  const ae=document.activeElement;if(sugg&&ae&&$('#rq').contains(ae)&&/INPUT|SELECT/.test(ae.tagName))return;
+  const arr=allReq(),pend=arr.filter(r=>r.st==='pendente').length;
+  $('#nrc').textContent=pend;$('#nrc').hidden=!pend;
+  if(!arr.length){$('#rq').innerHTML=`<p class="hint">Nenhum pedido ainda. Quando um paciente agendar pela tela dele, o pedido aparece aqui.</p>`;return}
+  const rk={pendente:0,remarcar:1,confirmado:2,recusado:3};
+  arr.sort((a,b)=>(rk[a.st]??4)-(rk[b.st]??4)||analise(b.sint,b.dentes).n-analise(a.sint,a.dentes).n||(a.d+a.h).localeCompare(b.d+b.h));
+  $('#rq').innerHTML=arr.map(r=>{const te={};(r.dentes||[]).forEach(n=>te[n]={dor:true});
+    const bc=r.st==='pendente'?'atencao':r.st==='recusado'?'':r.st==='remarcar'?'atencao':'ok';
+    return `<article class="pc" data-k="${esc(r.doc)}|${esc(r.id)}"><div>${mouthSvg({te},true)}<p class="hint" style="font-size:13px;margin:6px 0 0;text-align:center">${(r.dentes||[]).length?'Dói: '+r.dentes.map(esc).join(', '):'Dente não indicado'}</p></div><div>
+    <h3>${esc(r.nome)}</h3><p class="meta" style="margin-top:2px">${esc([r.idade?r.idade+' anos':'',r.tel].filter(Boolean).join(' · '))}</p>
+    <div class="row" style="margin-top:6px"><span class="badge ${bc}">${esc(STQ[r.st]||r.st)}</span>${r.aparelho?'<span class="badge">Quer colocar aparelho</span>':''}</div>
+    <p class="dg">${esc(r.queixa||'Sem queixa descrita')}</p>${anHtml(analise(r.sint,r.dentes,r.aparelho),false)}
+    <p class="meta"><strong style="color:var(--ink)">${esc(wday(r.d))}, ${esc(fmt(r.d))} às ${esc(r.h)}</strong>${isPast(r.d,r.h)&&r.st!=='confirmado'?' · <span class="cf">horário já passou</span>':''}${(r.st==='pendente'||r.st==='remarcar')&&conflito(r)?' · <span class="cf">conflito: horário já ocupado</span>':''}</p>
+    ${r.resp?`<p class="meta">Resposta: ${esc(r.resp)}</p>`:''}
+    ${sugg===r.doc+'|'+r.id?`<div class="sug"><div class="two"><div><label for="sd">Nova data</label><input type="date" id="sd" value="${esc(isPast(r.d,'23:59')?today():r.d)}" min="${today()}"></div><div><label for="sh">Horário</label><select id="sh">${slotOpts(r.h,isPast(r.d,'23:59')?today():r.d,[r.d+' '+r.h])}</select></div></div><label for="sm">Mensagem ao paciente</label><input id="sm" placeholder="Ex.: esse horário já está ocupado"><div class="row" style="margin-top:8px"><button class="btn pri sm" type="button" data-rq="sendsug" data-id="${esc(r.id)}">Enviar sugestão</button><button class="btn sm" type="button" data-rq="nosug">Voltar</button></div></div>`:
+    `<div class="row" style="margin-top:10px">${r.st==='confirmado'?`${r.pid&&P[r.pid]?`<button class="btn sm" type="button" data-open="${esc(r.pid)}">Abrir paciente</button>`:''}${waBtn(r.tel,waMsg(r))}<button class="btn sm danger" type="button" data-rq="del" data-id="${esc(r.id)}">Excluir pedido</button>`:
+      r.st==='recusado'?`${waBtn(r.tel,waMsg(r))}<button class="btn sm danger" type="button" data-rq="del" data-id="${esc(r.id)}">Excluir pedido</button>`:
+      `${r.st==='remarcar'?waBtn(r.tel,waMsg(r)):''}<button class="btn pri sm" type="button" data-rq="ok" data-id="${esc(r.id)}">Confirmar horário</button><button class="btn sm" type="button" data-rq="sug" data-id="${esc(r.id)}">Sugerir outro horário</button><button class="btn sm danger" type="button" data-rq="no" data-id="${esc(r.id)}">Recusar</button>`}</div>`}
+    </div></article>`}).join('');
+}
+function confirmReq(r){
+  const tel=digits(r.tel);
+  let p=(r.pid&&P[r.pid])?copy(P[r.pid]):null;
+  if(!p){const f=Object.values(P).find(x=>(tel&&digits(x.tel)===tel)||(x.nome||'').trim().toLowerCase()===(r.nome||'').trim().toLowerCase());if(f)p=copy(f)}
+  const novo=!p;
+  if(!p)p={id:newId(),nome:r.nome,tel:r.tel,nasc:'',grav:(r.dentes||[]).length?'atencao':'rotina',apar:'',diag:r.queixa||'',obs:r.idade?'Idade informada no agendamento: '+r.idade+' anos.':'',te:{},ap:[],hi:[{t:stamp(),n:'',a:'Ficha criada pelo agendamento online',c:''}],criado:stamp()};
+  p.te=p.te||{};p.ap=p.ap||[];p.hi=p.hi||[];
+  if(r.aparelho&&!/aparelho/i.test(p.diag||''))p.diag=(p.diag?p.diag+' · ':'')+'Quer colocar aparelho';
+  (r.dentes||[]).forEach(n=>{p.te[n]=Object.assign({},p.te[n],{sens:true,no:((p.te[n]&&p.te[n].no)?p.te[n].no+' · ':'')+'Dor relatada no agendamento'})});
+  p.ap.push({id:newId(),d:r.d,h:r.h,n:(r.dentes||[])[0]||'',c:'Consulta agendada pelo paciente'+(r.queixa?': '+r.queixa:'')+(r.aparelho?' (quer aparelho)':''),done:false});
+  const an=analise(r.sint,r.dentes,r.aparelho);
+  if(an.it.length){p.hi.unshift({t:stamp(),n:'',a:'Pré-análise ('+an.nv.toLowerCase()+')',c:an.it.join('; ')});if(an.n>=2&&gr(p)==='rotina')p.grav='atencao'}
+  p.hi.unshift({t:stamp(),n:'',a:'Consulta confirmada',c:fmt(r.d)+' '+r.h+(r.queixa?' — '+r.queixa:'')});
+  if(mode==='api'){
+    API.req('POST','/pedidos/'+encodeURIComponent(r.id)+'/confirmar',{paciente:p}).then(res=>{
+      P[res.paciente.id]=res.paciente;R.srv={lista:((R.srv||{}).lista||[]).map(x=>x.id===res.pedido.id?res.pedido:x)};renderAll(true);
+      toast((novo?'Consulta confirmada e paciente cadastrado':'Consulta confirmada na ficha de '+p.nome)+'.')}).catch(e=>{toast(e.message);apiCarregar().catch(()=>{})});
+    return;
+  }
+  P[p.id]=p;if(mode==='db')write(p);else lsPut();
+  putItem(r.doc,Object.assign(copy(r),{st:'confirmado',pid:p.id,resp:r.resp||''}));
+  toast((novo?'Consulta confirmada e paciente cadastrado':'Consulta confirmada na ficha de '+p.nome)+'. Avise pelo WhatsApp no cartão.');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!b)return;const a=b.dataset.rq;
+  if(a==='nosug'){sugg='';renderReq();return}
+  const card=b.closest('[data-k]');if(!card)return;const[doc,id]=card.dataset.k.split('|'),r=allReq().find(x=>x.doc===doc&&x.id===id);
+  if(!r)return;
+  if(a==='ok'){if(conflito(r))askOk('Horário ocupado','Já existe outra consulta ou pedido em '+fmt(r.d)+' às '+r.h+'. Confirmar mesmo assim?',()=>confirmReq(r));else confirmReq(r)}
+  else if(a==='sug'){sugg=doc+'|'+id;renderReq();$('#sd').focus()}
+  else if(a==='sendsug'){const d=$('#sd').value,h=$('#sh').value;if(!d){toast('Escolha a nova data');return}if(!h||isPast(d,h)){toast('Esse horário já passou');return}if(busySet([r.d+' '+r.h]).has(d+' '+h)){toast('Esse horário já está ocupado');return}sugg='';putItem(doc,Object.assign(copy(r),{d,h,st:'remarcar',resp:$('#sm').value.trim()}));toast('Sugestão salva. Avise o paciente pelo botão do WhatsApp no cartão.')}
+  else if(a==='no')ask('Recusar pedido?',`O pedido de ${r.nome} ficará como recusado e o paciente verá isso na tela dele.`,()=>putItem(doc,Object.assign(copy(r),{st:'recusado',resp:r.resp||'Entre em contato com a clínica para outro horário.'})),'Recusar');
+  else if(a==='del')ask('Excluir pedido?','O pedido sai da lista. A ficha do paciente continua.',()=>dropItem(doc,id));
+});
+
+/* ---------- PIN da área do dentista ---------- */
+let pinH=null,pinSt='loading',unlocked=false,cfgMissing=false,tries=0,waitT=0,idleT=0;
+try{unlocked=sessionStorage.getItem('odonto-ok')==='1'}catch{}
+const PINP=()=>'data/users/'+me+'/lists/cfg/seguranca';
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('odonto-pin:'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function setUnlocked(v,quiet){unlocked=v;try{v?sessionStorage.setItem('odonto-ok','1'):sessionStorage.removeItem('odonto-ok')}catch{}if(!quiet)route();if(v)bump()}
+function savePin(h){pinH=h;pinSt=h?'set':'none';
+  if(mode==='db')(h?db.doc(PINP()).set({h}):db.doc(PINP()).delete()).catch(e=>toast('Não foi possível salvar o PIN: '+(e&&e.message||e)));
+  else{try{h?localStorage.setItem('odonto-pin',h):localStorage.removeItem('odonto-pin')}catch{}}}
+function needCfg(){if(cfgMissing&&!cfg&&unlocked&&role==='dent'&&view!=='agendar'&&!$('#dc').open)openCfg()}
+function renderLock(){
+  const st=pinSt;$('#lka').hidden=mode!=='api'||st==='loading';
+  if(mode==='api'){$('#lk1').hidden=$('#lk2').hidden=$('#lkr').hidden=true;$('#lka0').hidden=st!=='setup';$('#lkb').disabled=false;
+    $('#lkt').textContent=st==='setup'?'Criar a conta do dentista':'Área do dentista';
+    $('#lkm').textContent=st==='setup'?'Primeiro acesso: crie o login do dentista. Este sistema tem uma única conta.':'Entre com seu e-mail e senha.';
+    $('#lkb').textContent=st==='setup'?'Criar conta e entrar':'Entrar';$('#ls').autocomplete=st==='setup'?'new-password':'current-password';return}$('#lk1').hidden=st==='loading';$('#lk2').hidden=st!=='none';$('#lkr').hidden=!(st==='set'&&mode==='db');$('#lkb').disabled=st==='loading';
+  $('#lkt').textContent=st==='none'?'Crie o PIN do dentista':'Área do dentista';
+  $('#lkm').textContent=st==='loading'?'Carregando…':st==='none'?'Escolha um PIN de 4 a 6 números. Ele protege as fichas e a agenda de quem abrir este link.':'Digite seu PIN para ver as fichas e a agenda.';
+  $('#lkb').textContent=st==='none'?'Criar PIN e entrar':'Entrar';
+}
+$('#fl').addEventListener('submit',async e=>{e.preventDefault();
+  if(mode==='api'){
+    const email=$('#le').value.trim(),senha=$('#ls').value;if(!email||!senha){toast('Preencha e-mail e senha');return}
+    if(pinSt==='setup'&&!$('#ln').value.trim()){toast('Informe seu nome');$('#ln').focus();return}
+    if(pinSt==='setup'&&senha.length<8){toast('A senha precisa ter pelo menos 8 caracteres');$('#ls').focus();return}
+    $('#lkb').disabled=true;
+    try{const r=pinSt==='setup'?await API.req('POST','/auth/primeiro-acesso',{nome:$('#ln').value.trim(),email,senha},true):await API.req('POST','/auth/login',{email,senha},true);
+      API.tok=r.token;try{sessionStorage.setItem('odonto-tok',r.token)}catch{}$('#ls').value='';pinSt='login';apiSig='';setUnlocked(true);await apiCarregar()}
+    catch(err){toast(err.message)}finally{$('#lkb').disabled=false}
+    return;
+  }
+  if(Date.now()<waitT){toast('Muitas tentativas. Aguarde alguns segundos.');return}
+  const v=$('#lp').value.trim();if(!/^\d{4,6}$/.test(v)){toast('O PIN tem de 4 a 6 números');$('#lp').focus();return}
+  if(pinSt==='none'){if($('#lp2').value.trim()!==v){toast('Os dois PINs não são iguais');$('#lp2').focus();return}savePin(await sha(v));$('#lp').value=$('#lp2').value='';setUnlocked(true);toast('PIN criado');return}
+  if(await sha(v)===pinH){tries=0;$('#lp').value='';setUnlocked(true)}
+  else{tries++;$('#lp').value='';$('#lp').focus();if(tries>=5){waitT=Date.now()+30000;tries=0;toast('PIN incorreto. Tente de novo em 30 segundos.')}else toast('PIN incorreto')}
+});
+$('#lkr').addEventListener('click',()=>askOk('Redefinir PIN?','Você está conectado com a sua conta, então pode criar um PIN novo agora.',()=>{savePin(null);renderLock();$('#lp').focus()}));
+$('#block').addEventListener('click',()=>{if(mode==='api'){apiSair();toast('Você saiu da área do dentista');return}setUnlocked(false);toast('Área do dentista bloqueada')});
+function bump(){clearTimeout(idleT);if(unlocked&&role==='dent')idleT=setTimeout(()=>{if(unlocked&&view!=='agendar'){if(mode==='api')apiSair();else setUnlocked(false);toast('Bloqueado após 15 minutos sem uso')}},15*60000)}
+['pointerdown','keydown'].forEach(t=>addEventListener(t,bump,{passive:true}));
+function askOk(t,m,fn){$('#dxt').textContent=t;$('#dxm').textContent=m;$('#dx').querySelector('[value=yes]').textContent='Continuar';onYes=fn;$('#dx').showModal()}
+
+function apiInit(j){
+  mode='api';ready=true;pinSt=j.configurado?'login':'setup';unlocked=!!API.tok;cfgMissing=false;
+  API.req('GET','/public/clinica',undefined,true).then(c=>{if(c&&c.nome){cfg=c;renderHead();renderBook()}}).catch(()=>{});
+  route();renderAll(true);
+  if(unlocked)apiCarregar().catch(e=>toast(e.message));
+  apiPaciente().catch(()=>{});
+  setInterval(()=>{if(document.hidden)return;if(view==='agendar')apiPaciente().catch(()=>{});else if(unlocked&&API.tok)apiCarregar().catch(()=>{})},20000);
+}
+
+/* ---------- início ---------- */
+function useLocal(note){
+  if(mode)return;mode='local';const s=lsGet();P=s.p||{};cfg=s.cfg||null;R={};Object.entries(lsR()).forEach(([k,v])=>{R[k]=normDoc(k,v)});ready=true;
+  try{pinH=localStorage.getItem('odonto-pin')||null}catch{}pinSt=pinH?'set':'none';gotPd=gotRd=true;cfgMissing=!cfg;
+  route();renderAll(true);if(note)toast(note);
+}
+async function init(){
+  $('#bh').innerHTML=slotOpts('08:00','');$('#bd').min=today();
+  $('#bd').addEventListener('change',()=>fixSlots('#bd','#bh',editKey()));$('#bsx').innerHTML=SY.map(([id,l])=>`<label><input type="checkbox" value="${id}">${l}</label>`).join('');$('#bsx').addEventListener('change',()=>{syncOutro();renderAn()});$('#ba').addEventListener('change',renderAn);
+  document.addEventListener('change',e=>{if(e.target.id==='sd'){const k=sugg&&allReq().find(x=>x.doc+'|'+x.id===sugg);fixSlots('#sd','#sh',k?[k.d+' '+k.h]:[])}});
+  setInterval(()=>{if(view==='agendar'&&!$('#fb').hidden)fixSlots('#bd','#bh',editKey())},60000);
+  route();renderAll(true);
+  const timer=setTimeout(()=>useLocal('Sem conexão com a nuvem: salvando só neste navegador.'),12000);
+  if(!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol)){
+    try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),4000);const r=await fetch('/api/auth/status',{signal:ac.signal});clearTimeout(t);
+      const j=r.ok?await r.json().catch(()=>null):null;if(j&&typeof j.configurado==='boolean'){clearTimeout(timer);apiInit(j);return}}catch{}
+  }
+  try{
+    if(!window.claude||!window.claude.use)throw 0;
+    const d=await window.claude.use('db'),u=await window.claude.use('user');
+    if(!d||!u)throw 0;
+    const id=await u.id();
+    if(mode||!id)throw 0;
+    const owner=(await u.isOwner())??false;
+    clearTimeout(timer);mode='db';db=d;me=id;role=owner?'dent':'pac';
+    db.doc('clinica/perfil').onSnapshot(s=>{
+      if(s.exists){cfg=copy(s.data());renderHead();renderBook()}
+      else if(owner&&!(s.metadata&&s.metadata.fromCache)&&!cfg){
+        db.doc('data/users/'+me+'/lists/cfg/perfil').get().then(o=>{if(o.exists)saveCfg(copy(o.data()));else{cfgMissing=true;needCfg()}}).catch(()=>{cfgMissing=true;needCfg()});
+      }
+    },()=>{});
+    db.doc('clinica/agenda').onSnapshot(s=>{const o=s.exists&&Array.isArray(s.data().o)?s.data().o.filter(x=>typeof x==='string'):[];BUSYPUB=o;if(lastBusy===null&&!(s.metadata&&s.metadata.fromCache)){lastBusy=JSON.stringify(o);syncBusy()}if(view==='agendar'&&!$('#fb').hidden)fixSlots('#bd','#bh',editKey())},()=>{});
+    if(!owner){
+      ready=true;route();renderAll(true);
+      db.doc('pedidos/'+me).onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;R[me]=normDoc(me,s.exists?copy(s.data()):null);if(!myList().length&&!bkEdit)startEdit();renderBook()},()=>{});
+      return;
+    }
+    db.doc(PINP()).onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;pinH=s.exists?(s.data().h||null):null;pinSt=pinH?'set':'none';if(!pinH)setUnlocked(false,true);route()},()=>{pinSt='none';route()});
+    let gotP=false;
+    const lt=setTimeout(()=>{if(!gotP){ready=true;renderAll(true);toast('A nuvem está demorando a responder…')}},10000);
+    db.collection('data/users/'+me).onSnapshot(s=>{
+      if(!gotP&&s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
+      gotP=true;clearTimeout(lt);const n={};
+      s.docs.forEach(x=>{const v=copy(x.data());v.id=v.id||x.id;n[v.id]=v});
+      P=n;gotPd=true;if(sel&&!P[sel]){sel=null;tooth=null}ready=true;route();renderAll(false);
+    },e=>{clearTimeout(lt);ready=true;renderAll(true);toast('Erro ao carregar: '+(e&&e.message||e))});
+    db.collection('pedidos').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=normDoc(x.id,copy(x.data()))});R=n;gotRd=true;renderReq();syncBusy();if(view==='agendar')renderBook()},()=>{});
+  }catch(e){clearTimeout(timer);useLocal(window.claude?'Salvando só neste navegador.':'')}
+}
+init();
+}
+</script>
+</body>
+</html>

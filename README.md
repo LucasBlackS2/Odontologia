@@ -1,50 +1,120 @@
-# Odontologia — consultório odontológico (MVP)
+# Odontologia — consultório odontológico
 
-Aplicação web de página única para **um dentista** gerenciar pacientes, odontograma e agenda, com uma **tela separada de agendamento online** para os pacientes.
+Sistema para **um dentista** gerenciar pacientes, odontograma e agenda, com uma **tela separada de agendamento online** para os pacientes.
 
-Tudo está em um único arquivo, `index.html` (HTML, CSS e JavaScript puro, sem dependências nem etapa de build).
+- **Front-end:** `index.html` (HTML, CSS e JavaScript puro, sem build)
+- **Back-end:** `backend/` (Java 21, Spring Boot 3, Spring Security com JWT, JPA, MySQL)
 
 ## Como rodar
 
-Abra o `index.html` no navegador. Sem servidor, os dados ficam salvos só naquele navegador (localStorage).
+### Com o servidor (recomendado)
 
-- Área do dentista: `index.html`
-- Tela do paciente: `index.html#agendar`
+Com Docker:
 
-No primeiro acesso, o dentista cria um **PIN** de 4 a 6 números e preenche o perfil (nome, CRO e clínica). O botão "Ver 3 pacientes de exemplo" cria dados de teste.
+```bash
+docker compose up --build
+```
+
+Sem Docker, com o MySQL rodando na sua máquina:
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+Para testar sem MySQL, use o perfil `dev`, que grava num arquivo H2 em `backend/dados/`:
+
+```bash
+cd backend
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+Depois abra:
+- **Área do dentista:** http://localhost:8080. No primeiro acesso, crie o login com nome, e-mail e senha.
+- **Tela do paciente:** http://localhost:8080/#agendar. Esse é o link para divulgar.
+
+| Variável | Para quê | Padrão |
+|---|---|---|
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | Conexão com o MySQL | `localhost:3306/odontologia`, `root`, `root` |
+| `JWT_SECRET` | Assinatura do login (32+ caracteres). **Troque em produção.** | segredo de desenvolvimento |
+| `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` | WhatsApp Cloud API (opcional) | vazio: as mensagens só vão para o log |
+| `PORT` | Porta HTTP | `8080` |
+
+Os horários de atendimento, o almoço e o horário do lembrete ficam em `backend/src/main/resources/application.yml` (`app.agenda` e `app.lembrete`).
+
+### Sem servidor
+
+Abra o `index.html` direto no navegador. Os dados ficam só naquele navegador (localStorage), e a área do dentista é protegida por um PIN. Esse modo serve para demonstração.
 
 ## Funcionalidades
 
-### Área do dentista (protegida por PIN)
-- **Cadastro de pacientes**: nome, telefone, nascimento, diagnóstico, gravidade (rotina, atenção ou caso complexo), tipo de aparelho e observações.
-- **Odontograma 2D** com os 32 dentes (numeração FDI 11–48). Cada dente pode ser marcado como saudável, cárie, obturado, canal, coroa, implante ou extraído, com **sensibilidade**, **bracket de aparelho** e anotação.
-- **Boca 3D com mandíbula**, desenhada em WebGL próprio (sem bibliotecas): girar, zoom (roda ou pinça), abrir e fechar a boca, vistas prontas e toque nos dentes para marcar. Casos complexos abrem direto no 3D.
-- **Aparelho ortodôntico**: coloca brackets na arcada superior, na inferior ou dente a dente, com o fio desenhado.
-- **Retornos**: agendamento por paciente ou por dente, com comentário; agenda com atrasados, hoje e próximos, e botão "Concluir".
-- **Histórico** de cada marcação com data e hora, e botão "Desfazer".
-- **Lista de pacientes** em cartões com miniatura da boca, diagnóstico, filtros e busca.
-- **Pedidos de agendamento**: confirmar (cria ou atualiza a ficha e coloca a consulta na agenda), sugerir outro horário ou recusar.
-- **Aviso por WhatsApp**: botão que abre a conversa com a mensagem pronta de confirmação, novo horário, recusa ou lembrete da consulta.
-- Bloqueio manual e automático após 15 minutos sem uso.
+### Área do dentista
+- Login com e-mail e senha (token JWT de 12 horas), saída manual e automática após 15 minutos sem uso.
+- **Pacientes:** diagnóstico, gravidade, tipo de aparelho e observações.
+- **Odontograma 2D** com os 32 dentes (FDI 11–48): cárie, obturação, canal, coroa, implante, extração, sensibilidade, bracket e anotação.
+- **Boca 3D com mandíbula** em WebGL próprio: girar, zoom, abrir a boca e tocar nos dentes.
+- **Retornos e agenda**, histórico com data e hora, botão "Desfazer" e lista de pacientes com filtros.
+- **Pedidos de agendamento:** confirmar (cria ou atualiza a ficha e coloca a consulta na agenda), sugerir outro horário ou recusar.
+- Botões de **WhatsApp** com a mensagem pronta.
 
 ### Tela do paciente (`#agendar`)
-- Nome, idade, telefone, **sintomas para selecionar** (com "Outros" para escrever), "Quero colocar aparelho", data e horário.
-- **Boca para tocar** nos dentes que doem.
-- **Pré-análise automática** pelos sintomas e dentes marcados (ex.: indicativo de obturação, canal, extração do siso), com nível rotina, prioritário ou urgente. *Não é diagnóstico.*
-- Horários que já passaram e horários **já ocupados** não aparecem (segunda a sábado, 8h às 17h30, com pausa de almoço).
-- Vários pedidos pelo mesmo acesso, com acompanhamento do status de cada um.
+- Nome, idade, telefone, sintomas para selecionar ("Outros" para escrever), aparelho, data e horário.
+- Boca para tocar nos dentes que doem e **pré-análise** (obturação, canal, siso etc.). *Não é diagnóstico.*
+- Vários pedidos pelo mesmo aparelho. O paciente acompanha o status de cada um pelo código guardado no navegador.
 
-## Limitações do MVP
+### No servidor
+- **Reserva de horário garantida pelo banco:** a tabela `reserva` tem restrição única em (dia, horário). Dois pacientes não conseguem pegar o mesmo horário, mesmo que enviem juntos, e o segundo recebe "horário ocupado".
+- **Lembrete automático:** todo dia às 18h, o sistema avisa os pacientes com consulta no dia seguinte.
+- **Avisos automáticos** quando o pedido é confirmado, remarcado ou recusado.
 
-- Sem back-end, os dados ficam no navegador. O PIN protege a tela, mas não criptografa os dados guardados.
-- O bloqueio de horários ocupados depende da agenda do dentista estar sincronizada.
-- O WhatsApp abre a conversa com o texto pronto; o envio é feito pelo próprio dentista.
+## WhatsApp automático
 
-## Próximos passos
+Sem configuração, as mensagens aparecem só no log do servidor (`[WhatsApp não configurado] ...`).
 
-- Back-end em **Spring Boot + MySQL** com login real (JWT) e um cadastro por dentista.
-- Agendamento público com reserva de horário feita no servidor (sem conflitos).
-- Envio automático de mensagens pela API do WhatsApp Business.
+Para enviar de verdade pela **WhatsApp Cloud API** (Meta):
+1. Crie um app no Meta for Developers e ative o WhatsApp. Anote o *token* e o *Phone number ID*.
+2. No WhatsApp Manager, crie e aprove dois modelos em português (`pt_BR`):
+   - `lembrete_consulta`: `Olá, {{1}}! Lembrete da sua consulta com {{2}} em {{3}} às {{4}}. Se precisar remarcar, responda esta mensagem.`
+   - `aviso_agendamento`: `Olá, {{1}}! Seu pedido de consulta: {{2}}, em {{3}} às {{4}}. {{5}}`
+3. Defina `WHATSAPP_TOKEN` e `WHATSAPP_PHONE_ID`.
+
+Para testar o lembrete sem esperar até as 18h, use `POST /api/lembretes/enviar-agora` com o token do dentista.
+
+## API
+
+| Método e rota | Acesso | Descrição |
+|---|---|---|
+| `GET /api/auth/status` | público | Se o dentista já foi cadastrado |
+| `POST /api/auth/primeiro-acesso` | público (uma vez) | Cria o dentista e devolve o token |
+| `POST /api/auth/login` | público | E-mail e senha → token (bloqueio de 1 min após 5 erros) |
+| `GET /api/public/clinica` | público | Nome, CRO e clínica |
+| `GET /api/public/agenda` | público | Horários de atendimento e horários ocupados (sem nomes) |
+| `POST /api/public/pedidos` | público | Novo pedido; devolve o `codigo` do paciente |
+| `POST /api/public/pedidos/consulta` | público | Status de vários pedidos pelos códigos |
+| `PUT`/`DELETE /api/public/pedidos/{codigo}` | público | Paciente edita ou cancela o próprio pedido |
+| `GET`/`PUT /api/clinica` | dentista | Dados da clínica |
+| `GET /api/pacientes`, `PUT`/`DELETE /api/pacientes/{id}` | dentista | Fichas. Os retornos são sincronizados com a tabela `consulta` |
+| `GET /api/pedidos`, `PUT`/`DELETE /api/pedidos/{id}` | dentista | Listar, remarcar, recusar ou excluir |
+| `POST /api/pedidos/{id}/confirmar` | dentista | Confirma e salva a ficha numa única transação |
+| `POST /api/lembretes/enviar-agora` | dentista | Envia já os lembretes de amanhã |
+
+## Estrutura do back-end
+
+```
+backend/src/main/java/com/odontologia
+├── config/        SecurityConfig (rotas públicas, JWT HS256, BCrypt)
+├── domain/        Dentista, Paciente, Consulta, Pedido, Reserva
+├── repository/    Repositórios Spring Data JPA
+├── service/       Agenda, Reserva, Paciente, Pedido, Auth, Lembrete
+├── notificacao/   WhatsApp Cloud API e avisos
+└── web/           Controllers REST e tratamento de erros
+```
+
+## Limitações e próximos passos
+
+- Um único dentista por instalação. Para vários dentistas, falta separar os dados por conta.
+- Faltam testes automatizados do back-end.
+- Fotos e raio-X, orçamento e financeiro, anamnese e termos de LGPD.
 
 ## Autor
 

@@ -1,0 +1,35 @@
+# Sobe o MySQL e a aplicação: docker compose up --build
+# Depois abra http://localhost:8080 (dentista) e http://localhost:8080/#agendar (paciente)
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: odontologia
+      TZ: America/Sao_Paulo
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-dados:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      retries: 20
+
+  app:
+    build: ./backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/odontologia?createDatabaseIfNotExist=true&serverTimezone=America/Sao_Paulo
+      DB_USER: root
+      DB_PASSWORD: root
+      JWT_SECRET: troque-por-um-segredo-longo-com-32-ou-mais-caracteres
+      # WHATSAPP_TOKEN: ...
+      # WHATSAPP_PHONE_ID: ...
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql-dados:

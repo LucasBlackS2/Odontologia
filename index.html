@@ -197,6 +197,9 @@ nav a .pill{margin-left:6px;vertical-align:1px}
   <form class="in lk" id="fl">
     <h2 id="lkt" style="font-size:clamp(28px,3.4vw,40px);font-weight:800">Área do dentista</h2>
     <p class="hint" id="lkm" style="margin:8px 0 0"></p>
+    <div id="lka" hidden><div id="lka0"><label for="ln">Seu nome</label><input id="ln" autocomplete="name" placeholder="Dra. Ana Souza"></div>
+      <label for="le">E-mail</label><input id="le" type="email" autocomplete="username">
+      <label for="ls">Senha</label><input id="ls" type="password" autocomplete="current-password"></div>
     <div id="lk1"><label for="lp">PIN</label><input id="lp" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>
     <div id="lk2"><label for="lp2">Repita o PIN</label><input id="lp2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
     <div class="row" style="margin-top:16px"><button class="btn pri" type="submit" id="lkb">Entrar</button><button class="btn" type="button" id="lkr">Esqueci meu PIN</button></div>
@@ -335,17 +338,65 @@ const lsPut=()=>{try{localStorage.setItem(LS,JSON.stringify({p:P,cfg}))}catch{}}
 const queue={};
 function write(p){
   if(mode==='db'){queue[p.id]=(queue[p.id]||Promise.resolve()).then(()=>db.doc('data/users/'+me+'/'+p.id).set(copy(p))).catch(e=>toast('Não foi possível salvar: '+(e&&e.message||e)))}
+  if(mode==='api'){queue[p.id]=(queue[p.id]||Promise.resolve()).then(()=>API.req('PUT','/pacientes/'+encodeURIComponent(p.id),p)).catch(e=>{toast(e.message);if(e.status===409)apiCarregar().catch(()=>{})})}
 }
-function savePat(p){P[p.id]=p;renderAll(true);if(mode==='db')write(p);else lsPut()}
+function savePat(p){P[p.id]=p;renderAll(true);if(mode==='db'||mode==='api')write(p);else lsPut()}
 function delPat(id){
   delete P[id];if(sel===id){sel=null;tooth=null}renderAll(true);
   if(mode==='db'){(queue[id]||Promise.resolve()).then(()=>db.doc('data/users/'+me+'/'+id).delete()).catch(e=>toast('Erro ao excluir: '+(e&&e.message||e)))}
+  else if(mode==='api'){(queue[id]||Promise.resolve()).then(()=>API.req('DELETE','/pacientes/'+encodeURIComponent(id))).catch(e=>{toast(e.message);apiCarregar().catch(()=>{})})}
   else lsPut();
 }
 function saveCfg(c){
   cfg=c;renderHead();
   if(mode==='db')db.doc('clinica/perfil').set(copy(c)).catch(e=>toast('Erro ao salvar perfil: '+(e&&e.message||e)));
+  else if(mode==='api')API.req('PUT','/clinica',c).catch(e=>toast(e.message));
   else lsPut();
+}
+
+/* ---------- servidor Spring Boot (quando a página é aberta pelo back-end) ---------- */
+const API={tok:'',
+  async req(m,path,body,pub){
+    const h={'Content-Type':'application/json'};if(!pub&&API.tok)h.Authorization='Bearer '+API.tok;
+    let r;try{r=await fetch('/api'+path,{method:m,headers:h,body:body===undefined?undefined:JSON.stringify(body)})}catch(e){throw Object.assign(new Error('Sem conexão com o servidor'),{status:0})}
+    const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}
+    if(r.status===401&&!pub){apiSair();throw Object.assign(new Error('Sua sessão expirou. Entre de novo.'),{status:401})}
+    if(!r.ok)throw Object.assign(new Error((j&&j.erro)||('Erro '+r.status)),{status:r.status});
+    return j;
+  }};
+try{API.tok=sessionStorage.getItem('odonto-tok')||''}catch{}
+function apiSair(){API.tok='';try{sessionStorage.removeItem('odonto-tok')}catch{}if(mode==='api'){P={};delete R.srv;sel=null;tooth=null;setUnlocked(false)}}
+let apiSig='';
+async function apiCarregar(){
+  const[ps,rs,c]=await Promise.all([API.req('GET','/pacientes'),API.req('GET','/pedidos'),API.req('GET','/clinica')]);
+  const sig=JSON.stringify([ps,rs,c]);if(sig===apiSig&&ready)return;apiSig=sig;
+  const n={};(ps||[]).forEach(p=>{if(p&&p.id)n[p.id]=p});P=n;R.srv={lista:rs||[]};if(c&&c.nome)cfg=c;
+  if(sel&&!P[sel]){sel=null;tooth=null}ready=true;renderAll(false);
+}
+const MEUS='odonto-meus-pedidos';
+const meusCod=()=>{try{return JSON.parse(localStorage.getItem(MEUS))||[]}catch{return[]}};
+const setMeus=a=>{try{localStorage.setItem(MEUS,JSON.stringify([...new Set(a)]))}catch{}};
+async function apiPaciente(){
+  const cods=meusCod();
+  const[ag,meus]=await Promise.all([API.req('GET','/public/agenda',undefined,true),cods.length?API.req('POST','/public/pedidos/consulta',cods,true):Promise.resolve([])]);
+  BUSYPUB=(ag&&ag.ocupados)||[];R.mine={lista:meus||[]};setMeus((meus||[]).map(x=>x.codigo));
+  if(myList().length&&bkEdit==='new'&&!$('#bn').value&&!$('#bt').value&&!selSint().length){bkEdit=null;dor=new Set()}
+  if(!myList().length&&!bkEdit)startEdit();
+  renderBook();if(view==='agendar'&&!$('#fb').hidden)fixSlots('#bd','#bh',editKey());
+}
+function apiPut(docId,item){
+  const body=strip(item);
+  const pr=docId==='mine'
+    ?(item.codigo?API.req('PUT','/public/pedidos/'+encodeURIComponent(item.codigo),body,true):API.req('POST','/public/pedidos',body,true)).then(r=>{
+        const L=myList().filter(x=>x.id!==item.id&&x.id!==r.id);L.push(r);R.mine={lista:L};setMeus([...meusCod(),r.codigo]);renderAll(true);return r})
+    :API.req('PUT','/pedidos/'+encodeURIComponent(item.id),{st:item.st,d:item.d,h:item.h,resp:item.resp||''}).then(r=>{
+        R.srv={lista:((R.srv||{}).lista||[]).map(x=>x.id===r.id?r:x)};renderAll(true);return r});
+  return pr.catch(e=>{toast(e.message);if(e.status===409||e.status===400)(docId==='mine'?apiPaciente():apiCarregar()).catch(()=>{});return null});
+}
+function apiDrop(docId,id){
+  const it=((R[docId]||{}).lista||[]).find(x=>x.id===id);if(!it)return;
+  const pr=docId==='mine'?API.req('DELETE','/public/pedidos/'+encodeURIComponent(it.codigo),undefined,true):API.req('DELETE','/pedidos/'+encodeURIComponent(id));
+  return pr.then(()=>{R[docId]={lista:((R[docId]||{}).lista||[]).filter(x=>x.id!==id)};if(docId==='mine'){setMeus(meusCod().filter(c=>c!==it.codigo));if(!myList().length&&!bkEdit)startEdit()}renderAll(true)}).catch(e=>toast(e.message));
 }
 
 /* ---------- odontograma 2D ---------- */
@@ -724,7 +775,7 @@ function route(){
   $('#lock').hidden=!lk;
   $('#va').hidden=lk||view!=='atendimento';$('#lv').hidden=lk||view!=='pacientes';$('#rv').hidden=lk||view!=='pedidos';$('#bk').hidden=view!=='agendar';
   $('#vb').hidden=lk||!(view==='atendimento'||view==='pacientes');$('#hwrap').hidden=view!=='atendimento';
-  $('nav').hidden=pm||lk;$('#bcfg').hidden=pm||lk;$('#block').hidden=pm||lk;renderHead();if(lk)renderLock();
+  $('nav').hidden=pm||lk;$('#bcfg').hidden=pm||lk;$('#block').hidden=pm||lk;$('#block').textContent=mode==='api'?'Sair':'Bloquear';renderHead();if(lk)renderLock();
   [['#na','atendimento'],['#nl','pacientes'],['#nr','pedidos']].forEach(([s,v])=>$(s).setAttribute('aria-current',view===v?'page':'false'));
   if(view==='agendar'&&!myList().length&&!bkEdit)startEdit();
   if(view==='atendimento'&&!lk)req3();
@@ -808,7 +859,7 @@ function sample(){
     te:{36:{s:'extraido'},37:{s:'extraido'},46:{s:'extraido'},47:{s:'extraido'},16:{s:'implante'},26:{s:'implante'},11:{s:'coroa'},21:{s:'coroa'},14:{s:'canal'},45:{s:'carie'},31:{sens:true},41:{sens:true},25:{s:'obturado'}},
     ap:[{id:newId(),d:a3,h:'10:00',n:46,c:'Avaliar osso para implante no 46',done:false}],
     hi:[{t:s,n:46,a:'Retorno agendado',c:fmt(a3)+' 10:00'},{t:s,n:'',a:'Ficha criada',c:''}]}];
-  ps.forEach(p=>{P[p.id]=p;if(mode==='db')write(p)});if(mode!=='db')lsPut();
+  ps.forEach(p=>{P[p.id]=p;if(mode==='db'||mode==='api')write(p)});if(mode==='local')lsPut();
   sel=ps[2].id;tooth=null;renderAll(true);toast('3 pacientes de exemplo criados');
 }
 
@@ -822,7 +873,7 @@ const LSR='odonto-pedidos-v2';
 const lsR=()=>{try{return JSON.parse(localStorage.getItem(LSR))||{}}catch{return{}}};
 const lsRPut=()=>{try{localStorage.setItem(LSR,JSON.stringify(R))}catch{}};
 function normDoc(id,v){v=v||{};if(Array.isArray(v.lista))return{lista:v.lista.filter(x=>x&&typeof x==='object')};if(v.nome)return{lista:[Object.assign({},v,{id:v.id||id})]};return{lista:[]}}
-const myDocId=()=>mode==='db'?me:'local';
+const myDocId=()=>mode==='db'?me:mode==='api'?'mine':'local';
 const myList=()=>((R[myDocId()]||{}).lista||[]);
 const allReq=()=>Object.entries(R).flatMap(([doc,v])=>(v.lista||[]).map(x=>Object.assign({},x,{doc})));
 const strip=r=>{const o=copy(r);delete o.doc;return o};
@@ -832,8 +883,8 @@ function writeDoc(docId){
   else lsRPut();
   renderAll(true);
 }
-function putItem(docId,item){const L=((R[docId]||{}).lista||[]).filter(x=>x.id!==item.id);L.push(strip(item));L.sort((a,b)=>String(a.criado).localeCompare(String(b.criado)));R[docId]={lista:L};writeDoc(docId)}
-function dropItem(docId,id){R[docId]={lista:((R[docId]||{}).lista||[]).filter(x=>x.id!==id)};if(!R[docId].lista.length&&mode!=='db')delete R[docId];writeDoc(docId)}
+function putItem(docId,item){if(mode==='api')return apiPut(docId,item);const L=((R[docId]||{}).lista||[]).filter(x=>x.id!==item.id);L.push(strip(item));L.sort((a,b)=>String(a.criado).localeCompare(String(b.criado)));R[docId]={lista:L};writeDoc(docId)}
+function dropItem(docId,id){if(mode==='api')return apiDrop(docId,id);R[docId]={lista:((R[docId]||{}).lista||[]).filter(x=>x.id!==id)};if(!R[docId].lista.length&&mode!=='db')delete R[docId];writeDoc(docId)}
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 const toMin=h=>{const[a,b]=String(h||'0:0').split(':').map(Number);return a*60+b};
 const slotsFor=(d,skip)=>{const B=busySet(skip);return (d===today()?SLOTS.filter(s=>toMin(s)>=nowMin()+30):SLOTS).filter(s=>!d||!B.has(d+' '+s))};
@@ -845,7 +896,7 @@ let BUSYPUB=[],lastBusy=null,gotPd=false,gotRd=false;
 const ACT=['pendente','remarcar','confirmado'];
 function busySet(skip){
   const S=new Set();
-  if(role==='dent'){Object.values(P).forEach(p=>(p.ap||[]).forEach(a=>{if(!a.done&&a.d&&a.h)S.add(a.d+' '+a.h)}));allReq().forEach(r=>{if(ACT.includes(r.st)&&r.d&&r.h)S.add(r.d+' '+r.h)})}
+  if(role==='dent'&&(mode!=='api'||(API.tok&&unlocked))){Object.values(P).forEach(p=>(p.ap||[]).forEach(a=>{if(!a.done&&a.d&&a.h)S.add(a.d+' '+a.h)}));allReq().forEach(r=>{if(ACT.includes(r.st)&&r.d&&r.h)S.add(r.d+' '+r.h)})}
   else BUSYPUB.forEach(k=>S.add(k));
   (skip||[]).forEach(k=>S.delete(k));return S;
 }
@@ -932,9 +983,9 @@ $('#fb').addEventListener('submit',e=>{e.preventDefault();
   if(busySet(editKey()).has(d+' '+$('#bh').value)){toast('Esse horário acabou de ser ocupado. Escolha outro.');fixSlots('#bd','#bh',editKey());$('#bh').focus();return}
   if(wday(d)==='domingo'){toast('A clínica não atende aos domingos');$('#bd').focus();return}
   const old=bkEdit!=='new'?myList().find(x=>x.id===bkEdit):null,ss=selSint(),ou=ss.includes('outros')?$('#bo').value.trim():'';
-  putItem(myDocId(),{id:old?old.id:newId(),nome:$('#bn').value.trim(),idade:$('#bi').value.trim(),tel:$('#bt').value.trim(),sint:ss,outro:ou,
-    queixa:[...ss.filter(x=>x!=='outros').map(x=>SYM[x][1]),ou?'Outros: '+ou:''].filter(Boolean).join(' · '),dentes:[...dor].sort((a,b)=>a-b),aparelho:$('#ba').checked,d,h:$('#bh').value,st:'pendente',resp:'',criado:old?old.criado:stamp(),atual:stamp(),pid:old?old.pid||'':''});
-  bkEdit=null;dor=new Set();renderBook();toast('Pedido enviado para a clínica');scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
+  Promise.resolve(putItem(myDocId(),{id:old?old.id:newId(),codigo:old?old.codigo||'':'',nome:$('#bn').value.trim(),idade:$('#bi').value.trim(),tel:$('#bt').value.trim(),sint:ss,outro:ou,
+    queixa:[...ss.filter(x=>x!=='outros').map(x=>SYM[x][1]),ou?'Outros: '+ou:''].filter(Boolean).join(' · '),dentes:[...dor].sort((a,b)=>a-b),aparelho:$('#ba').checked,d,h:$('#bh').value,st:'pendente',resp:'',criado:old?old.criado:stamp(),atual:stamp(),pid:old?old.pid||'':''})).then(r=>{if(r===null)return;
+  bkEdit=null;dor=new Set();renderBook();toast('Pedido enviado para a clínica');scrollTo({top:0,behavior:reduce?'auto':'smooth'})})});
 $('#bkx').addEventListener('click',()=>{if(myList().length){bkEdit=null;dor=new Set();renderBook()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const k=b.dataset.bk;
   if(k==='new')startEdit();
@@ -976,6 +1027,12 @@ function confirmReq(r){
   const an=analise(r.sint,r.dentes,r.aparelho);
   if(an.it.length){p.hi.unshift({t:stamp(),n:'',a:'Pré-análise ('+an.nv.toLowerCase()+')',c:an.it.join('; ')});if(an.n>=2&&gr(p)==='rotina')p.grav='atencao'}
   p.hi.unshift({t:stamp(),n:'',a:'Consulta confirmada',c:fmt(r.d)+' '+r.h+(r.queixa?' — '+r.queixa:'')});
+  if(mode==='api'){
+    API.req('POST','/pedidos/'+encodeURIComponent(r.id)+'/confirmar',{paciente:p}).then(res=>{
+      P[res.paciente.id]=res.paciente;R.srv={lista:((R.srv||{}).lista||[]).map(x=>x.id===res.pedido.id?res.pedido:x)};renderAll(true);
+      toast((novo?'Consulta confirmada e paciente cadastrado':'Consulta confirmada na ficha de '+p.nome)+'.')}).catch(e=>{toast(e.message);apiCarregar().catch(()=>{})});
+    return;
+  }
   P[p.id]=p;if(mode==='db')write(p);else lsPut();
   putItem(r.doc,Object.assign(copy(r),{st:'confirmado',pid:p.id,resp:r.resp||''}));
   toast((novo?'Consulta confirmada e paciente cadastrado':'Consulta confirmada na ficha de '+p.nome)+'. Avise pelo WhatsApp no cartão.');
@@ -1002,12 +1059,26 @@ function savePin(h){pinH=h;pinSt=h?'set':'none';
   else{try{h?localStorage.setItem('odonto-pin',h):localStorage.removeItem('odonto-pin')}catch{}}}
 function needCfg(){if(cfgMissing&&!cfg&&unlocked&&role==='dent'&&view!=='agendar'&&!$('#dc').open)openCfg()}
 function renderLock(){
-  const st=pinSt;$('#lk1').hidden=st==='loading';$('#lk2').hidden=st!=='none';$('#lkr').hidden=!(st==='set'&&mode==='db');$('#lkb').disabled=st==='loading';
+  const st=pinSt;$('#lka').hidden=mode!=='api'||st==='loading';
+  if(mode==='api'){$('#lk1').hidden=$('#lk2').hidden=$('#lkr').hidden=true;$('#lka0').hidden=st!=='setup';$('#lkb').disabled=false;
+    $('#lkt').textContent=st==='setup'?'Criar a conta do dentista':'Área do dentista';
+    $('#lkm').textContent=st==='setup'?'Primeiro acesso: crie o login do dentista. Este sistema tem uma única conta.':'Entre com seu e-mail e senha.';
+    $('#lkb').textContent=st==='setup'?'Criar conta e entrar':'Entrar';$('#ls').autocomplete=st==='setup'?'new-password':'current-password';return}$('#lk1').hidden=st==='loading';$('#lk2').hidden=st!=='none';$('#lkr').hidden=!(st==='set'&&mode==='db');$('#lkb').disabled=st==='loading';
   $('#lkt').textContent=st==='none'?'Crie o PIN do dentista':'Área do dentista';
   $('#lkm').textContent=st==='loading'?'Carregando…':st==='none'?'Escolha um PIN de 4 a 6 números. Ele protege as fichas e a agenda de quem abrir este link.':'Digite seu PIN para ver as fichas e a agenda.';
   $('#lkb').textContent=st==='none'?'Criar PIN e entrar':'Entrar';
 }
 $('#fl').addEventListener('submit',async e=>{e.preventDefault();
+  if(mode==='api'){
+    const email=$('#le').value.trim(),senha=$('#ls').value;if(!email||!senha){toast('Preencha e-mail e senha');return}
+    if(pinSt==='setup'&&!$('#ln').value.trim()){toast('Informe seu nome');$('#ln').focus();return}
+    if(pinSt==='setup'&&senha.length<8){toast('A senha precisa ter pelo menos 8 caracteres');$('#ls').focus();return}
+    $('#lkb').disabled=true;
+    try{const r=pinSt==='setup'?await API.req('POST','/auth/primeiro-acesso',{nome:$('#ln').value.trim(),email,senha},true):await API.req('POST','/auth/login',{email,senha},true);
+      API.tok=r.token;try{sessionStorage.setItem('odonto-tok',r.token)}catch{}$('#ls').value='';pinSt='login';apiSig='';setUnlocked(true);await apiCarregar()}
+    catch(err){toast(err.message)}finally{$('#lkb').disabled=false}
+    return;
+  }
   if(Date.now()<waitT){toast('Muitas tentativas. Aguarde alguns segundos.');return}
   const v=$('#lp').value.trim();if(!/^\d{4,6}$/.test(v)){toast('O PIN tem de 4 a 6 números');$('#lp').focus();return}
   if(pinSt==='none'){if($('#lp2').value.trim()!==v){toast('Os dois PINs não são iguais');$('#lp2').focus();return}savePin(await sha(v));$('#lp').value=$('#lp2').value='';setUnlocked(true);toast('PIN criado');return}
@@ -1015,10 +1086,19 @@ $('#fl').addEventListener('submit',async e=>{e.preventDefault();
   else{tries++;$('#lp').value='';$('#lp').focus();if(tries>=5){waitT=Date.now()+30000;tries=0;toast('PIN incorreto. Tente de novo em 30 segundos.')}else toast('PIN incorreto')}
 });
 $('#lkr').addEventListener('click',()=>askOk('Redefinir PIN?','Você está conectado com a sua conta, então pode criar um PIN novo agora.',()=>{savePin(null);renderLock();$('#lp').focus()}));
-$('#block').addEventListener('click',()=>{setUnlocked(false);toast('Área do dentista bloqueada')});
-function bump(){clearTimeout(idleT);if(unlocked&&role==='dent')idleT=setTimeout(()=>{if(unlocked&&view!=='agendar'){setUnlocked(false);toast('Bloqueado após 15 minutos sem uso')}},15*60000)}
+$('#block').addEventListener('click',()=>{if(mode==='api'){apiSair();toast('Você saiu da área do dentista');return}setUnlocked(false);toast('Área do dentista bloqueada')});
+function bump(){clearTimeout(idleT);if(unlocked&&role==='dent')idleT=setTimeout(()=>{if(unlocked&&view!=='agendar'){if(mode==='api')apiSair();else setUnlocked(false);toast('Bloqueado após 15 minutos sem uso')}},15*60000)}
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,bump,{passive:true}));
 function askOk(t,m,fn){$('#dxt').textContent=t;$('#dxm').textContent=m;$('#dx').querySelector('[value=yes]').textContent='Continuar';onYes=fn;$('#dx').showModal()}
+
+function apiInit(j){
+  mode='api';ready=true;pinSt=j.configurado?'login':'setup';unlocked=!!API.tok;cfgMissing=false;
+  API.req('GET','/public/clinica',undefined,true).then(c=>{if(c&&c.nome){cfg=c;renderHead();renderBook()}}).catch(()=>{});
+  route();renderAll(true);
+  if(unlocked)apiCarregar().catch(e=>toast(e.message));
+  apiPaciente().catch(()=>{});
+  setInterval(()=>{if(document.hidden)return;if(view==='agendar')apiPaciente().catch(()=>{});else if(unlocked&&API.tok)apiCarregar().catch(()=>{})},20000);
+}
 
 /* ---------- início ---------- */
 function useLocal(note){
@@ -1033,6 +1113,10 @@ async function init(){
   setInterval(()=>{if(view==='agendar'&&!$('#fb').hidden)fixSlots('#bd','#bh',editKey())},60000);
   route();renderAll(true);
   const timer=setTimeout(()=>useLocal('Sem conexão com a nuvem: salvando só neste navegador.'),12000);
+  if(!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol)){
+    try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),4000);const r=await fetch('/api/auth/status',{signal:ac.signal});clearTimeout(t);
+      const j=r.ok?await r.json().catch(()=>null):null;if(j&&typeof j.configurado==='boolean'){clearTimeout(timer);apiInit(j);return}}catch{}
+  }
   try{
     if(!window.claude||!window.claude.use)throw 0;
     const d=await window.claude.use('db'),u=await window.claude.use('user');

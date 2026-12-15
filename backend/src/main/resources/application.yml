@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: odontologia
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/odontologia?createDatabaseIfNotExist=true&serverTimezone=America/Sao_Paulo}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  jackson:
+    time-zone: America/Sao_Paulo
+
+server:
+  port: ${PORT:8080}
+
+app:
+  fuso: America/Sao_Paulo
+  # Troque em produção: no mínimo 32 caracteres. Ex.: export JWT_SECRET="..."
+  jwt:
+    secret: ${JWT_SECRET:troque-este-segredo-de-desenvolvimento-32+}
+    horas: 12
+  agenda:
+    inicio: "08:00"
+    fim: "17:30"
+    intervalo-minutos: 30
+    almoco-inicio: "12:00"
+    almoco-fim: "13:30"
+    antecedencia-minutos: 30
+  lembrete:
+    # Todo dia às 18h envia lembrete das consultas do dia seguinte
+    cron: "0 0 18 * * *"
+  whatsapp:
+    # WhatsApp Cloud API (Meta). Vazio = só registra a mensagem no log.
+    token: ${WHATSAPP_TOKEN:}
+    phone-number-id: ${WHATSAPP_PHONE_ID:}
+    idioma: pt_BR
+    template-lembrete: lembrete_consulta
+    template-aviso: aviso_agendamento
