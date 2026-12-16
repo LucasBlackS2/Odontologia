@@ -238,6 +238,6 @@ return {
   camera(nome){const c=CAMS[nome];if(c)tween({yaw:c[0],pitch:c[1],open:c[2],hide:c[3],zoom:c[4]},420)},
   abrir(g){V3.open=g;req3()},
   zoom(f){tween({zoom:Math.max(.6,Math.min(2.4,V3.zoom*f)),hide:V3.hide},200)},
-  destruir(){ac.abort();ro3.disconnect();cancelAnimationFrame(raf3)},
+  destruir(){ac.abort();ro3.disconnect();cancelAnimationFrame(raf3);try{gl&&gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{}},
 }
 }
