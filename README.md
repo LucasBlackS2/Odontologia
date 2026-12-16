@@ -2,8 +2,10 @@
 
 Sistema para **um dentista** gerenciar pacientes, odontograma e agenda, com uma **tela separada de agendamento online** para os pacientes.
 
-- **Front-end:** `index.html` (HTML, CSS e JavaScript puro, sem build)
+- **Front-end:** `frontend/` (React 19, TypeScript, Vite)
 - **Back-end:** `backend/` (Java 21, Spring Boot 3, Spring Security com JWT, JPA, MySQL)
+
+O build do React fica em `backend/src/main/resources/static`, então o Spring Boot já serve a tela pronta.
 
 ## Como rodar
 
@@ -42,9 +44,16 @@ Depois abra:
 
 Os horários de atendimento, o almoço e o horário do lembrete ficam em `backend/src/main/resources/application.yml` (`app.agenda` e `app.lembrete`).
 
-### Sem servidor
+### Front-end em desenvolvimento
 
-Abra o `index.html` direto no navegador. Os dados ficam só naquele navegador (localStorage), e a área do dentista é protegida por um PIN. Esse modo serve para demonstração.
+```bash
+cd frontend
+npm install
+npm run dev      # http://localhost:5173, com /api redirecionado para o Spring Boot (porta 8080)
+npm run build    # gera o build dentro de backend/src/main/resources/static
+```
+
+Se o back-end não estiver rodando, a tela funciona sem servidor: os dados ficam só naquele navegador (localStorage) e a área do dentista é protegida por um PIN. Esse modo serve para demonstração.
 
 ## Funcionalidades
 
@@ -97,6 +106,17 @@ Para testar o lembrete sem esperar até as 18h, use `POST /api/lembretes/enviar-
 | `GET /api/pedidos`, `PUT`/`DELETE /api/pedidos/{id}` | dentista | Listar, remarcar, recusar ou excluir |
 | `POST /api/pedidos/{id}/confirmar` | dentista | Confirma e salva a ficha numa única transação |
 | `POST /api/lembretes/enviar-agora` | dentista | Envia já os lembretes de amanhã |
+
+## Estrutura do front-end
+
+```
+frontend/src
+├── App.tsx            Rotas (#atendimento, #pacientes, #pedidos, #agendar), login e estado
+├── contexto.tsx       Contexto com os dados e as ações das telas
+├── data/              Tipos e camada de dados (API do Spring Boot ou navegador)
+├── lib/               Dentes, sintomas e pré-análise, horários, WhatsApp e motor 3D (WebGL)
+└── components/        Atendimento, Odontograma, Boca3D, Agenda, Pedidos, Agendar, Login e diálogos
+```
 
 ## Estrutura do back-end
 
